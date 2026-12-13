@@ -2,12 +2,34 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\BusController;
+use App\Http\Controllers\Admin\BusMemberController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Settings\ShowSecuritySettingsController;
+use App\Http\Controllers\Settings\TokenController;
+use App\Http\Controllers\ShowBusController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware('auth')->group(function (): void {
-    Route::view('/dashboard', 'dashboard')->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/buses/{bus}', ShowBusController::class)->name('buses.show');
     Route::get('/settings/security', ShowSecuritySettingsController::class)->name('security.show');
+
+    Route::middleware('strong-auth')->group(function (): void {
+        Route::get('/settings/tokens', [TokenController::class, 'index'])->name('tokens.index');
+        Route::post('/settings/tokens', [TokenController::class, 'store'])->middleware('password.confirm')->name('tokens.store');
+        Route::delete('/settings/tokens/{token}', [TokenController::class, 'destroy'])->whereNumber('token')->name('tokens.destroy');
+    });
+
+    Route::middleware(['can:admin', 'strong-auth'])->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::get('/buses', [BusController::class, 'index'])->name('buses.index');
+        Route::post('/buses', [BusController::class, 'store'])->name('buses.store');
+        Route::post('/buses/{bus}/members', [BusMemberController::class, 'store'])->name('buses.members.store');
+        Route::delete('/buses/{bus}/members/{user}', [BusMemberController::class, 'destroy'])->name('buses.members.destroy');
+    });
 });

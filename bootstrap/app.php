@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Exceptions\RelayException;
+use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\EnsureStrongAuthentication;
 use App\Relay\ErrorCode;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -30,7 +32,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
+            'strong-auth' => EnsureStrongAuthentication::class,
         ]);
+        $middleware->web(append: [AddSecurityHeaders::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
