@@ -1,6 +1,14 @@
 <?php
 
+use App\Models\Bus;
+use App\Models\User;
+use App\Standard\V1\AgentId;
+use App\Standard\V1\Message;
+use App\Standard\V1\MessageFormat;
+use App\Standard\V1\MessageId;
+use App\Standard\V1\MessageType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /*
@@ -47,4 +55,46 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * A person with a token for the relay API, acting through Sanctum.
+ *
+ * @param  list<string>  $abilities
+ */
+function apiUser(string $handle = 'matthijs', array $abilities = ['bus:read', 'bus:write']): User
+{
+    $user = User::factory()->withTwoFactor()->create(['handle' => $handle]);
+    Sanctum::actingAs($user, $abilities);
+
+    return $user;
+}
+
+/**
+ * A bus with these people as members.
+ */
+function busWith(User ...$members): Bus
+{
+    $bus = Bus::factory()->create();
+    $bus->members()->attach(array_map(fn (User $member) => $member->id, $members));
+
+    return $bus;
+}
+
+/**
+ * A message in the standard's text, written by an agent.
+ */
+function standardText(string $type, string $writer, string $id, string $tldr = 'Add a health check', string $body = '', ?string $to = null, string $project = 'webshop-api'): string
+{
+    $message = new Message(
+        type: MessageType::from($type),
+        project: $project,
+        tldr: $tldr,
+        addressedTo: $to !== null ? AgentId::parse($to) : null,
+        body: $body,
+        signer: AgentId::parse($writer),
+        id: new MessageId($id),
+    );
+
+    return (new MessageFormat)->render($message);
 }
