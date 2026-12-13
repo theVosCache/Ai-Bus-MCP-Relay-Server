@@ -1,25 +1,50 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
+use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\PasskeyAuthenticatable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+/**
+ * A person on the relay. The handle is the <user> in the agent ids of their AIs (claude@<handle>).
+ *
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property string $handle
+ * @property bool $is_admin
+ * @property ?Carbon $email_verified_at
+ * @property ?string $two_factor_secret
+ * @property ?Carbon $two_factor_confirmed_at
+ */
+#[Fillable(['name', 'email', 'handle', 'password'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
+class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
-     * Get the attributes that should be cast.
-     *
+     * Strong authentication: two-factor confirmed with a first code, or at least one passkey. Needed for API tokens
+     * and the admin pages.
+     */
+    public function hasStrongAuthentication(): bool
+    {
+        return $this->two_factor_confirmed_at !== null || $this->passkeys()->exists();
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -27,6 +52,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 }
