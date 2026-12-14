@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Actions\StyleGuide\ReadColourTokens;
 use App\Models\User;
+use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
 
 it('sends guests to the sign-in page', function () {
     $this->get('/styleguide')->assertRedirect('/login');
@@ -42,4 +44,15 @@ it('leaves out what the relay does not have yet', function () {
         ->assertDontSee('Watching')
         ->assertDontSee('bus:read')
         ->assertDontSee('bus:write');
+});
+
+it('is not part of the production build', function () {
+    app()->detectEnvironment(fn (): string => 'production');
+    Route::setRoutes(new RouteCollection);
+
+    require base_path('routes/web.php');
+    Route::getRoutes()->refreshNameLookups();
+
+    expect(Route::has('styleguide'))->toBeFalse()
+        ->and(Route::has('dashboard'))->toBeTrue();
 });

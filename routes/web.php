@@ -23,7 +23,12 @@ Route::middleware(['guest', 'setup-open'])->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::get('/styleguide', StyleGuideController::class)->name('styleguide');
+
+    // The style guide is for building the site: not in production, and the Docker image leaves its files out.
+    if (! app()->isProduction()) {
+        Route::get('/styleguide', StyleGuideController::class)->name('styleguide');
+    }
+
     Route::get('/buses/{bus}', ShowBusController::class)->name('buses.show');
     Route::get('/settings/account', [AccountController::class, 'show'])->name('account.show');
     Route::delete('/settings/account', [AccountController::class, 'destroy'])->name('account.destroy');

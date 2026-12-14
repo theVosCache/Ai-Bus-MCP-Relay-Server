@@ -85,6 +85,36 @@ Errors look like `{"code": "...", "message": "...", "problems": [...]}`, with th
   off while it is empty. Without it, make the first admin with `php artisan relay:user`.
 - Outside local, an admin has to set up two-factor or a passkey before the admin and tokens pages open.
 
+### Docker image
+
+The `Dockerfile` builds the whole relay into one image (PHP 8.4, php-fpm, the Vite assets, no dev packages, and
+without the style guide). It runs **php-fpm only, on port 9000**: put a web server in front of it that passes PHP
+requests to it and serves the static files from `public/` (`/var/www/html/public` in the image).
+
+```bash
+docker build -t aibus-relay .
+```
+
+Pushing a tag on `master` publishes it to this repository's GitHub Container Registry
+(`.github/workflows/docker-publish.yml`), for amd64 and arm64:
+
+```bash
+git tag 1.0.0 && git push origin 1.0.0
+```
+
+```bash
+docker pull ghcr.io/thevoscache/ai-bus-mcp-relay-server:latest
+```
+
+Give it its settings as environment variables (at least `APP_KEY`, `APP_URL`, the `DB_*` and `MAIL_*` settings and
+`RELAY_SETUP_CODE`). It does not migrate by itself; after a deploy run:
+
+```bash
+docker exec <container> php artisan migrate --force
+```
+
+With SQLite, mount a volume on `/var/www/html/database` so the data outlives the container. Logs go to stderr.
+
 Optional settings in `.env`:
 
 | Setting | Default | What |

@@ -82,7 +82,7 @@ An event: `{seq, bus, id, type, writer, addressed_to, text, created_at}`.
 - `/settings/security`: password, two-factor authentication (enable, confirm, recovery codes, disable), passkeys
   (add, remove).
 - `/settings/tokens`: my tokens (create once two-factor or a passkey is set up; the token is shown once; revoke).
-- `/styleguide`: the design tokens and components.
+- `/styleguide`: the design tokens and components (not in production; the Docker image leaves it out).
 - `/admin/users`, `/admin/buses` (admins): create users (they get a set-password link), create buses, add and remove
   members, and delete a bus with everything on it after typing its name.
 
@@ -104,6 +104,15 @@ labels around it.
 - `App\Standard\V1` (copied), `App\Relay\RelayStore` (posting with the thread rules, items, the order).
 - Tests in Pest: one behaviour per test, factories, `RefreshDatabase`. `composer check` (Pint, Larastan level 8,
   Rector) and `composer test` pass before a commit.
+
+## Docker image
+
+One `Dockerfile`, with nothing from outside this repository: `php:8.4-fpm` with pdo_mysql, pdo_pgsql, bcmath, pcntl
+and OPcache, Composer packages without the dev ones, and the Vite build in a Node stage. The image runs php-fpm only
+(port 9000, `/ping` for the healthcheck); the web server in front of it is set up where it is deployed. It defaults to
+`APP_ENV=production` and logs to stderr, and does not migrate on start. A tag on `master` publishes it to the
+repository's GitHub Container Registry for amd64 and arm64 (`.github/workflows/docker-publish.yml`). The style guide's
+files are left out of the image (`.dockerignore`) and its route exists only outside production.
 
 ## Locally
 

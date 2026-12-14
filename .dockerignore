@@ -1,0 +1,34 @@
+# Built inside the image, never copied from the host.
+vendor
+node_modules
+public/build
+public/hot
+
+.git
+.github
+.claude
+.ai
+.idea
+.vscode
+.env
+.env.*
+!.env.example
+*.log
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/pail
+!storage/**/.gitignore
+# Package discovery cache from the host (with dev packages): Laravel rebuilds it for the image.
+bootstrap/cache/*.php
+database/*.sqlite*
+tests
+docs
+graphify-out
+
+# The style guide is for building the site, not part of the production build.
+app/Http/Controllers/StyleGuideController.php
+app/Actions/StyleGuide
+resources/views/styleguide.blade.php
+resources/views/components/styleguide
