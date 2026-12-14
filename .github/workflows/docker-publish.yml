@@ -1,8 +1,9 @@
 name: Build and publish Docker image
 
 # Pushing a tag (such as 1.0.0) builds the image from the Dockerfile and publishes it to this repository's
-# GitHub Container Registry as ghcr.io/<owner>/<repo>:<tag> and :latest. Only tags on master are published:
-# the verify job refuses a tag cut from another branch.
+# GitHub Container Registry as ghcr.io/<owner>/<repo>:<tag> and :latest, then makes the GitHub release for the
+# tag with that version's section of CHANGELOG.md as its notes. Only tags on master are published: the verify job
+# refuses a tag cut from another branch, and one without a section in CHANGELOG.md.
 #
 # The image is built once per architecture on a native runner (no QEMU) and pushed by digest only; the merge
 # job then puts the amd64 and arm64 digests under the multi-arch tags. arm64 runs on the ARM_RUNNER repository
@@ -30,6 +31,14 @@ jobs:
           set -euo pipefail
           if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/master; then
             echo "::error::Tag ${GITHUB_REF_NAME} (${GITHUB_SHA}) is not on master; refusing to publish."
+            exit 1
+          fi
+
+      - name: Verify CHANGELOG.md has a section for the tag
+        run: |
+          set -euo pipefail
+          if ! grep -q "^## \[${GITHUB_REF_NAME}\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## [${GITHUB_REF_NAME}]' section; add one before tagging."
             exit 1
           fi
 
@@ -119,3 +128,32 @@ jobs:
             -t "${IMAGE}:${GITHUB_REF_NAME}" -t "${IMAGE}:latest" \
             $(printf "${IMAGE}@sha256:%s " *)
           docker buildx imagetools inspect "${IMAGE}:${GITHUB_REF_NAME}"
+
+  release:
+    needs: merge
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The tag's section of CHANGELOG.md, up to the next version or the links at the bottom.
+      - name: Release notes from CHANGELOG.md
+        run: |
+          set -euo pipefail
+          awk -v v="${GITHUB_REF_NAME}" '$0 ~ "^## \\[" v "\\]" {f=1; next} f && (/^## \[/ || /^\[[^]]+\]: /) {exit} f' CHANGELOG.md > /tmp/notes.md
+          printf '\nDocker image: `ghcr.io/%s:%s`\n' "${GITHUB_REPOSITORY,,}" "${GITHUB_REF_NAME}" >> /tmp/notes.md
+          cat /tmp/notes.md
+
+      # Creates the release, or updates its notes when it was made by hand already.
+      - name: Create or update the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
+            gh release edit "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes-file /tmp/notes.md
+          else
+            gh release create "${GITHUB_REF_NAME}" --verify-tag --title "${GITHUB_REF_NAME}" --notes-file /tmp/notes.md
+          fi
