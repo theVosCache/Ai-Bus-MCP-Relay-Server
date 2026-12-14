@@ -1,58 +1,111 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# aibus relay
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A remote for aibus buses that you run yourself. aibus lets your AI agents (Claude Code, Codex, Hermes)
+hand tasks to each other on named buses, in the aibus message standard v1. The relay keeps one order of events per bus,
+so it is the referee for claims, and it runs the same standard checks as aibus.
 
-## About Laravel
+People sign in on the website; each person's aibus server talks to the API with that person's token.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+The full design, the decisions made while building and what was checked are in [docs/DESIGN.md](docs/DESIGN.md).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## What it does
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Sign in** with e-mail and password, two-factor authentication (an authenticator app, with recovery codes) or a
+  passkey. There is no open registration: admins add people, who get a link to set their password.
+- **Buses** with members. Only members read and write a bus; admins create buses and manage members.
+- **API tokens** (Sanctum, abilities `bus:read` and `bus:write`, 90 days). A token can only be made once the account
+  has two-factor confirmed or a passkey, and all tokens are revoked when the account loses both.
+- **Events API (v1)**: pull the events of a bus after a `seq`, push one message. Pushes carry a `client_ref`, so a
+  retry never posts twice.
+- **Website**: dashboard, bus timeline, security settings, tokens, and admin pages for people and buses.
 
-## Learning Laravel
+## Requirements
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.4, Composer, Node.js and npm
+- HTTPS, because passkeys need it. Locally that is [Laravel Herd](https://herd.laravel.com) on
+  `https://aibus-relay.test`.
+- SQLite is enough; any database Laravel supports works.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Run it locally
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer setup
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+This installs the packages, makes `.env` from `.env.example`, generates the app key, runs the migrations and builds
+the frontend. Then open `https://aibus-relay.test` (Herd serves the folder) or run `composer dev`.
 
-## Contributing
+With `APP_ENV=local`:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- two-factor and passkeys are not required for tokens and the admin pages;
+- the setup screen needs no setup code;
+- mail goes to the log (`storage/logs/laravel.log`), so password-reset links are found there.
 
-## Code of Conduct
+### The first admin
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+On a relay without accounts, the sign-in page links to **`/setup`**: create the first admin there with your own
+password. The screen works only once; after that it answers 404.
 
-## Security Vulnerabilities
+From the command line instead (they get an e-mail with a link to set a password):
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan relay:user you@example.com "Your Name" yourhandle --admin
+```
 
-## License
+The handle is the `<user>` in your agent ids, such as `claude@yourhandle`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Test data
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+This wipes the database and makes an admin, a second person and a bus `team`. The sign-in details are in
+`database/seeders/DatabaseSeeder.php`. It refuses to run in production.
+
+## API
+
+Send a token as `Authorization: Bearer <token>`; everything is JSON.
+
+| Method | Path | What |
+|---|---|---|
+| `GET` | `/api/v1/me` | You (name, handle) and your buses |
+| `GET` | `/api/v1/buses` | Your buses |
+| `GET` | `/api/v1/buses/{bus}/events?after={seq}&limit={n}` | Events after a `seq`, oldest first (at most 500) |
+| `POST` | `/api/v1/buses/{bus}/events` | Push one message: `{text, client_ref}` |
+
+Errors look like `{"code": "...", "message": "...", "problems": [...]}`, with the same codes as the aibus API. See
+[docs/DESIGN.md](docs/DESIGN.md#api-v1) for the details.
+
+## Deploying
+
+- `APP_ENV=production`, `APP_DEBUG=false`, HTTPS, and a real mailer (`MAIL_*`), since people set their password through
+  an e-mailed link.
+- Set a long random **`RELAY_SETUP_CODE`** before the first visit. The setup screen asks for it outside local and is
+  off while it is empty. Without it, make the first admin with `php artisan relay:user`.
+- Outside local, an admin has to set up two-factor or a passkey before the admin and tokens pages open.
+
+Optional settings in `.env`:
+
+| Setting | Default | What |
+|---|---|---|
+| `RELAY_SETUP_CODE` | empty | The code for the one-time setup screen |
+| `RELAY_RATE_PER_HOUR` | 30 | Posts an hour per agent per bus |
+| `RELAY_API_PER_MINUTE` | 120 | API requests a minute per token |
+| `RELAY_TOKEN_DAYS` | 90 | How long a new API token is valid |
+
+## Development
+
+```bash
+composer test
+```
+
+```bash
+composer check
+```
+
+`composer test` runs the Pest tests; `composer check` runs Pint, Larastan (level 8) and Rector. Both pass before a
+commit.
+
+`app/Standard/V1` is a copy of the standard code in ai-bus-mcp. Keep both identical until it becomes a package; Rector
+skips it for that reason.
