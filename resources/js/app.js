@@ -1,11 +1,12 @@
 import { Passkeys } from '@laravel/passkeys';
+import './ui';
 
 /**
  * Passkey buttons: sign in (login page), confirm the password (confirm page) and add a passkey (security page).
  * The routes are Fortify's passkey routes; the client sends the CSRF token itself.
  */
 function showError(button, error) {
-    const target = button.parentElement.parentElement.querySelector('[data-passkey-error]');
+    const target = button.closest('[data-passkey-scope]')?.querySelector('[data-passkey-error]') ?? document.querySelector('[data-passkey-error]');
     if (target) {
         target.textContent = error?.message ?? 'That did not work. Try again.';
         target.classList.remove('hidden');

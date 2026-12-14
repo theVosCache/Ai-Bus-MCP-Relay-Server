@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\View\View;
 
+/**
+ * The dashboard page; its buses and numbers are the DashboardOverview Livewire component, which polls.
+ */
 final class DashboardController extends Controller
 {
-    public function __invoke(#[CurrentUser] User $user): View
+    public function __invoke(): View
     {
-        $buses = $user->buses()->orderBy('name')->get();
-        $latest = $buses->mapWithKeys(fn ($bus) => [$bus->id => $bus->events()->latest('seq')->first()]);
-
-        return view('dashboard', ['buses' => $buses, 'latest' => $latest]);
+        return view('dashboard');
     }
 }

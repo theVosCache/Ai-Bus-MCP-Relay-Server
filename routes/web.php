@@ -11,9 +11,10 @@ use App\Http\Controllers\Settings\ShowSecuritySettingsController;
 use App\Http\Controllers\Settings\TokenController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\ShowBusController;
+use App\Http\Controllers\StyleGuideController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['guest', 'setup-open'])->group(function (): void {
     Route::get('/setup', [SetupController::class, 'show'])->name('setup.show');
@@ -22,6 +23,7 @@ Route::middleware(['guest', 'setup-open'])->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/styleguide', StyleGuideController::class)->name('styleguide');
     Route::get('/buses/{bus}', ShowBusController::class)->name('buses.show');
     Route::get('/settings/account', [AccountController::class, 'show'])->name('account.show');
     Route::delete('/settings/account', [AccountController::class, 'destroy'])->name('account.destroy');

@@ -1,0 +1,1 @@
+<tr {{ $attributes->class('transition-colors duration-150 hover:bg-white/2 max-tablet:block max-tablet:border-b max-tablet:border-line-soft max-tablet:px-4 max-tablet:py-3 max-tablet:last:border-b-0 [&:last-child>td]:border-b-0') }}>{{ $slot }}</tr>

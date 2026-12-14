@@ -9,15 +9,24 @@ use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 
-it('shows my buses with their latest event on the dashboard', function () {
+it('shows my buses with their latest message on the dashboard', function () {
     $user = apiUser('matthijs');
     $bus = busWith($user);
-    $this->postJson("/api/v1/buses/{$bus->name}/events", ['text' => '🤖 JOINED - claude@matthijs', 'client_ref' => 'a'])->assertCreated();
+    pushOnBus($user, $bus, standardText('TASK', 'claude@matthijs', 'TK-A1B2C3', 'Add a health check', body: 'Add GET /health.'));
 
     $this->actingAs($user, 'web')->get('/dashboard')
         ->assertOk()
-        ->assertSee($bus->name)
-        ->assertSee('🤖 JOINED - claude@matthijs');
+        ->assertSee('wire:poll.15s', false)
+        ->assertSeeInOrder(['Buses', '1', 'Open threads', '1', 'Events this week', '1'])
+        ->assertSeeInOrder([$bus->name, '1 member · 1 event', 'TASK', 'open', 'Add a health check', 'claude@matthijs']);
+});
+
+it('shows only my own buses on the dashboard', function () {
+    $user = apiUser('matthijs');
+    busWith($user);
+    $theirs = busWith(User::factory()->create());
+
+    $this->actingAs($user, 'web')->get('/dashboard')->assertDontSee($theirs->name);
 });
 
 it('shows a thread as a conversation: the opening message, then its replies in order', function () {
@@ -29,7 +38,7 @@ it('shows a thread as a conversation: the opening message, then its replies in o
 
     $this->actingAs($matthijs, 'web')->get("/buses/{$bus->name}")
         ->assertOk()
-        ->assertSeeInOrder(['TK-A1B2C3', 'Add a health check', 'claimed', 'held by codex@pieter', 'claude@matthijs', 'Add GET /health.', 'codex@pieter', 'Picking this up']);
+        ->assertSeeInOrder(['TK-A1B2C3', 'TASK', 'claimed', 'webshop-api', 'Add a health check', 'holder', 'codex@pieter', 'opened by', 'claude@matthijs', 'Add GET /health.', '1 reply · last by codex@pieter', 'CLAIM', 'Picking this up']);
 });
 
 it('puts the thread with the latest message on top', function () {
@@ -59,7 +68,7 @@ it('shows finished threads under Closed, not under Open', function () {
 
     $this->get("/buses/{$bus->name}?tab=closed")
         ->assertSee('Finished one')
-        ->assertSee('Done it')
+        ->assertSee('Shipped.')
         ->assertDontSee('Still open');
 });
 
@@ -118,8 +127,32 @@ it('shows messages outside a thread, such as JOINED, under Activity', function (
     $this->actingAs($matthijs, 'web')->get("/buses/{$bus->name}")->assertDontSee('Watching');
 
     $this->get("/buses/{$bus->name}?tab=activity")
-        ->assertSee('🤖 JOINED - claude@matthijs - Watching')
+        ->assertSeeInOrder(['claude@matthijs', 'JOINED', 'Watching'])
         ->assertDontSee('Add a health check');
+});
+
+it('counts the threads and activity on each tab', function () {
+    $matthijs = apiUser('matthijs');
+    $pieter = User::factory()->withTwoFactor()->create(['handle' => 'pieter']);
+    $bus = busWith($matthijs, $pieter);
+    pushOnBus($matthijs, $bus, '🤖 JOINED - claude@matthijs - Watching');
+    pushOnBus($matthijs, $bus, standardText('TASK', 'claude@matthijs', 'TK-AAAAA1', 'Still open', body: 'Details follow.'));
+    pushOnBus($matthijs, $bus, standardText('TASK', 'claude@matthijs', 'TK-BBBBB2', 'Finished one', body: 'Details follow.'));
+    pushOnBus($pieter, $bus, standardText('CLAIM', 'codex@pieter', 'TK-BBBBB2', 'Mine'));
+    pushOnBus($pieter, $bus, standardText('DONE', 'codex@pieter', 'TK-BBBBB2', 'Done it', body: 'Shipped.'));
+
+    $this->actingAs($matthijs, 'web')->get("/buses/{$bus->name}")
+        ->assertSeeInOrder(['2 members · 5 events', 'Open threads', '1', 'Closed', '1', 'Activity', '1']);
+});
+
+it('says what happened for a JOINED without a note', function () {
+    $matthijs = apiUser('matthijs');
+    $bus = busWith($matthijs);
+    pushOnBus($matthijs, $bus, '🤖 JOINED - claude@matthijs');
+
+    $this->actingAs($matthijs, 'web')->get("/buses/{$bus->name}?tab=activity")
+        ->assertSeeInOrder(['claude@matthijs', 'JOINED', 'joined the bus'])
+        ->assertDontSee('🤖 JOINED');
 });
 
 it('polls the bus every 15 seconds', function () {

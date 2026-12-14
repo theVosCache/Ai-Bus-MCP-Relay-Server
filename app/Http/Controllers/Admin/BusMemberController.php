@@ -19,13 +19,13 @@ final class BusMemberController extends Controller
         $member = $request->member();
         $addBusMember->execute($bus, $member);
 
-        return to_route('admin.buses.index')->with('status', "{$member->handle} is now a member of {$bus->name}.");
+        return to_route('admin.buses.index', ['bus' => $bus->name])->with('status', "{$member->handle} is now a member of {$bus->name}.");
     }
 
     public function destroy(Bus $bus, User $user, RemoveBusMember $removeBusMember): RedirectResponse
     {
         $removeBusMember->execute($bus, $user);
 
-        return to_route('admin.buses.index')->with('status', "{$user->handle} is no longer a member of {$bus->name}.");
+        return to_route('admin.buses.index', ['bus' => $bus->name])->with('status', "{$user->handle} is no longer a member of {$bus->name}.");
     }
 }

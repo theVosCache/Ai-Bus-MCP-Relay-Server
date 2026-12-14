@@ -11,20 +11,28 @@ use App\Http\Requests\Admin\DestroyBusRequest;
 use App\Http\Requests\Admin\StoreBusRequest;
 use App\Models\Bus;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 final class BusController extends Controller
 {
-    public function index(): View
+    /**
+     * Every bus on the left; the chosen one (?bus=name, else the first) with its members and delete on the right.
+     */
+    public function index(Request $request): View
     {
-        return view('admin.buses', ['buses' => Bus::query()->with('members')->orderBy('name')->get()]);
+        $buses = Bus::query()->withCount('members')->orderBy('name')->get();
+        $selected = $buses->firstWhere('name', $request->string('bus')->toString()) ?? $buses->first();
+        $selected?->load(['members' => fn ($query) => $query->orderBy('name')]);
+
+        return view('admin.buses', ['buses' => $buses, 'selected' => $selected]);
     }
 
     public function store(StoreBusRequest $request, CreateBus $createBus): RedirectResponse
     {
         $bus = $createBus->execute($request->toData());
 
-        return to_route('admin.buses.index')->with('status', "Created bus {$bus->name}.");
+        return to_route('admin.buses.index', ['bus' => $bus->name])->with('status', "Created bus {$bus->name}.");
     }
 
     public function destroy(DestroyBusRequest $request, Bus $bus, DeleteBus $deleteBus): RedirectResponse

@@ -82,10 +82,20 @@ An event: `{seq, bus, id, type, writer, addressed_to, text, created_at}`.
 - `/settings/security`: password, two-factor authentication (enable, confirm, recovery codes, disable), passkeys
   (add, remove).
 - `/settings/tokens`: my tokens (create once two-factor or a passkey is set up; the token is shown once; revoke).
+- `/styleguide`: the design tokens and components.
 - `/admin/users`, `/admin/buses` (admins): create users (they get a set-password link), create buses, add and remove
   members, and delete a bus with everything on it after typing its name.
 
-Blade with Tailwind, Livewire for the bus page, and a little JavaScript for passkeys (`@laravel/passkeys`).
+Blade with Tailwind, Livewire for the dashboard and the bus page (both poll every 15 seconds), and a little
+JavaScript for passkeys (`@laravel/passkeys`), dialogs, the phone menu, copying a token and typed confirmations
+(`resources/js/ui.js`).
+
+The look comes from the Open Design project "ai-bus-relay-server": a dark admin tool with one green accent, Fira Sans
+and Fira Code (served by the site itself), a sidebar that becomes a top bar at 900 px and less, and tables that become
+cards at 640 px and less. Its tokens are the Tailwind theme in `resources/css/app.css`; its parts are Blade components
+(`x-ui.*`, `x-icon`, `x-bus.*`, the layouts `x-layouts.shell` and `x-layouts.auth`). `/styleguide` shows them all. A
+message shows its body (or its one-line summary when there is none); its type, writer and thread facts are badges and
+labels around it.
 
 ## Code
 

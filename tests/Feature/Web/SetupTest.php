@@ -110,10 +110,10 @@ it('slows down guessing the setup code', function () {
 it('points to the setup screen from the sign-in page while there is no account', function () {
     config()->set('relay.setup_code', 'the-setup-code');
 
-    $this->get('/login')->assertSee('Set up the relay');
+    $this->get('/login')->assertSee('First-run setup is open');
 
     User::factory()->create();
-    $this->get('/login')->assertDontSee('Set up the relay');
+    $this->get('/login')->assertDontSee('First-run setup is open');
 });
 
 it('creates no second admin when an account appeared in the meantime', function () {

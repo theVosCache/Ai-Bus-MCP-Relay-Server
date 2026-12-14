@@ -1,5 +1,7 @@
+{{-- The relay's dark look (Open Design): slate surfaces, one green accent, Fira Sans 15 px body. --}}
+@props(['title' => null])
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-zinc-50">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="bg-bg">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="h-full text-zinc-900 antialiased">
+<body class="theme-relay min-h-screen bg-bg font-sans text-[15px]/[1.55] text-fg antialiased">
     {{ $slot }}
     @livewireScripts
 </body>

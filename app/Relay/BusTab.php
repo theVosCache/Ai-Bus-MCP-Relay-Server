@@ -17,7 +17,7 @@ enum BusTab: string
     public function label(): string
     {
         return match ($this) {
-            self::Open => 'Open',
+            self::Open => 'Open threads',
             self::Closed => 'Closed',
             self::Activity => 'Activity',
         };

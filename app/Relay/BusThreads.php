@@ -49,6 +49,20 @@ final class BusThreads
     }
 
     /**
+     * How many open and closed threads, and messages outside a thread, a bus has: the counts on its tabs.
+     *
+     * @return array{open: int, closed: int, activity: int}
+     */
+    public function counts(Bus $bus): array
+    {
+        return [
+            BusTab::Open->value => $bus->items()->whereNull('finished_at')->count(),
+            BusTab::Closed->value => $bus->items()->whereNotNull('finished_at')->count(),
+            BusTab::Activity->value => $bus->events()->whereNull('item_id')->count(),
+        ];
+    }
+
+    /**
      * The messages outside a thread (JOINED, LEFT, CHECK IN), newest first.
      *
      * @return LengthAwarePaginator<int, BusEvent>

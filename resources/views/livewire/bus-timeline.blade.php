@@ -1,82 +1,86 @@
 {{-- Polls every 15 seconds; a thread's folded replies stay open or closed across polls (wire:ignore.self). --}}
 <div wire:poll.15s>
-    <nav class="mb-6 flex gap-1 border-b border-zinc-200 text-sm">
+    <nav aria-label="Threads" class="mb-[18px] flex gap-1 overflow-x-auto border-b border-line-soft">
         @foreach ($tabs as $option)
-            <a href="{{ route('buses.show', ['bus' => $bus, 'tab' => $option->value]) }}"
+            <a href="{{ route('buses.show', ['bus' => $bus, 'tab' => $option->value]) }}" @if ($option === $currentTab) aria-current="page" @endif
                @class([
-                   '-mb-px border-b-2 px-4 py-2',
-                   'border-zinc-900 font-semibold text-zinc-900' => $option === $currentTab,
-                   'border-transparent text-zinc-500 hover:text-zinc-900' => $option !== $currentTab,
-               ])>{{ $option->label() }}</a>
+                   'flex min-h-11 items-center gap-2 border-b-2 px-3.5 py-[11px] text-sm font-medium whitespace-nowrap hover:no-underline',
+                   'border-accent text-fg' => $option === $currentTab,
+                   'border-transparent text-muted hover:text-fg' => $option !== $currentTab,
+               ])>{{ $option->label() }} <span class="rounded-full bg-surface px-[7px] font-mono text-xs font-normal text-faint">{{ number_format($counts[$option->value]) }}</span></a>
         @endforeach
     </nav>
 
     @if ($activity !== null)
         @if ($activity->isEmpty())
-            <p class="text-sm text-zinc-600">No activity on this bus yet.</p>
+            <x-ui.callout>No activity on this bus yet.</x-ui.callout>
         @else
-            <ol class="divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white">
+            <x-ui.card>
                 @foreach ($activity as $event)
-                    <li wire:key="event-{{ $event->id }}" class="flex items-baseline gap-3 px-4 py-2 text-sm">
-                        <span class="w-36 shrink-0 text-xs text-zinc-500">{{ $event->created_at->format('Y-m-d H:i') }}</span>
-                        <span class="font-mono text-zinc-800">{{ $event->text }}</span>
-                        <span class="ml-auto text-xs text-zinc-400">#{{ $event->seq }}</span>
-                    </li>
+                    <div wire:key="event-{{ $event->id }}" class="grid grid-cols-[92px_140px_1fr_auto] items-center gap-3.5 border-b border-line-soft px-5 py-3 text-sm last:border-b-0 max-desktop:grid-cols-[minmax(0,1fr)_auto] max-desktop:gap-x-3 max-desktop:gap-y-0.5 max-tablet:px-4">
+                        <x-bus.time :at="$event->created_at" class="font-mono text-[12.5px] text-faint max-desktop:col-start-2 max-desktop:row-start-1" />
+                        <x-ui.agent class="min-w-0 max-desktop:col-start-1 max-desktop:row-start-1">{{ $event->writer }}</x-ui.agent>
+                        <span class="min-w-0 max-desktop:col-span-2"><x-ui.type>{{ $event->type }}</x-ui.type> <span class="text-muted">· {{ \App\Relay\MessageText::summary($event) }}</span></span>
+                        <span class="font-mono text-[12.5px] text-faint max-desktop:hidden">seq {{ $event->seq }}</span>
+                    </div>
                 @endforeach
-            </ol>
+            </x-ui.card>
             <div class="mt-6">{{ $activity->links() }}</div>
         @endif
     @elseif ($threads->isEmpty())
-        <p class="text-sm text-zinc-600">{{ $currentTab === \App\Relay\BusTab::Closed ? 'No finished threads yet.' : 'No open threads.' }}</p>
+        <x-ui.callout>{{ $currentTab === \App\Relay\BusTab::Closed ? 'No finished threads yet.' : 'No open threads.' }}</x-ui.callout>
     @else
-        <div class="space-y-4">
+        <div class="flex flex-col gap-3">
             @foreach ($threads as $item)
                 @php($opening = $item->getRelation('thread')->first())
                 @php($closing = $item->getRelation('closing'))
                 @php($replies = $item->getRelation('thread')->slice(1)->reject(fn ($message) => $message->is($closing)))
-                <article wire:key="thread-{{ $item->id }}" class="rounded-xl border border-zinc-200 bg-white">
-                    <header class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-zinc-100 px-5 py-3">
-                        <span class="font-mono text-sm font-semibold">{{ $item->item_id }}</span>
-                        <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-medium text-zinc-700">{{ $item->type }}</span>
-                        <span class="font-medium text-zinc-900">{{ $item->tldr }}</span>
-                        <span class="ml-auto flex items-baseline gap-2 text-xs">
-                            <span @class([
-                                'rounded-full px-2 py-0.5 font-medium',
-                                'bg-emerald-50 text-emerald-800' => $item->finished_at !== null,
-                                'bg-amber-50 text-amber-800' => $item->finished_at === null,
-                            ])>{{ $item->state }}</span>
-                            @if ($item->holder)
-                                <span class="text-zinc-500">held by {{ $item->holder }}</span>
-                            @endif
+                @php($lastMessage = $item->getRelation('thread')->last())
+                <article wire:key="thread-{{ $item->id }}" class="overflow-hidden rounded-card border border-line-soft bg-surface">
+                    <div class="px-5 pt-4 max-tablet:px-4 max-tablet:pt-3.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono text-[13px] font-medium text-muted">{{ $item->item_id }}</span>
+                            <x-ui.type>{{ $item->type }}</x-ui.type>
+                            <x-ui.pill :state="$item->state">{{ $item->state }}</x-ui.pill>
                             @if ($item->project)
-                                <span class="text-zinc-400">{{ $item->project }}</span>
+                                <x-ui.chip>{{ $item->project }}</x-ui.chip>
                             @endif
-                        </span>
-                    </header>
-
-                    <div class="px-5 py-4">
-                        @if ($opening)
-                            @include('buses.message', ['message' => $opening])
-                        @endif
-
-                        @if ($replies->isNotEmpty())
-                            <details wire:ignore.self class="group mt-4 pl-8">
-                                <summary class="inline-flex cursor-pointer list-none items-center gap-2 text-xs font-medium text-zinc-500 hover:text-zinc-900 [&::-webkit-details-marker]:hidden">
-                                    <span class="inline-block transition-transform group-open:rotate-90" aria-hidden="true">▶</span>
-                                    {{ $replies->count() }} {{ Str::plural('reply', $replies->count()) }} · last by {{ $replies->last()->writer }}
-                                </summary>
-                                <ol class="mt-3 space-y-4">
-                                    @foreach ($replies as $message)
-                                        <li>@include('buses.message', ['message' => $message])</li>
-                                    @endforeach
-                                </ol>
-                            </details>
-                        @endif
-
-                        @if ($closing)
-                            <div class="mt-4 pl-8">@include('buses.message', ['message' => $closing])</div>
-                        @endif
+                        </div>
+                        <div class="mt-2 text-base font-medium">{{ $item->tldr }}</div>
+                        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[12.5px] text-faint">
+                            @if ($item->holder)
+                                <span>holder <b class="font-medium text-muted">{{ $item->holder }}</b></span>
+                            @endif
+                            @if ($item->addressed_to)
+                                <span>addressed to <b class="font-medium text-muted">{{ $item->addressed_to }}</b></span>
+                            @endif
+                            <span>opened by <b class="font-medium text-muted">{{ $item->poster }}</b></span>
+                            @if ($lastMessage)
+                                <span>{{ $lastMessage->created_at->diffForHumans() }}</span>
+                            @endif
+                        </div>
                     </div>
+
+                    @if ($opening)
+                        <x-bus.message :event="$opening" />
+                    @endif
+
+                    @if ($replies->isNotEmpty())
+                        <details wire:ignore.self class="group border-t border-line-soft">
+                            <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 px-5 py-[11px] font-mono text-[13px] text-muted hover:bg-white/2 hover:text-fg max-tablet:px-4 max-tablet:py-2.5 [&::-webkit-details-marker]:hidden">
+                                <x-icon name="chev" size="sm" class="transition-transform duration-200 group-open:rotate-180" />{{ $replies->count() }} {{ Str::plural('reply', $replies->count()) }} · last by {{ $replies->last()->writer }}
+                            </summary>
+                            @foreach ($replies as $message)
+                                <x-bus.message :event="$message" class="border-t border-dashed border-line-soft" />
+                            @endforeach
+                        </details>
+                    @else
+                        <div class="flex min-h-11 items-center border-t border-line-soft px-5 py-[11px] font-mono text-[13px] text-faint max-tablet:px-4">{{ $closing ? 'No other replies' : 'No replies yet' }}</div>
+                    @endif
+
+                    @if ($closing)
+                        <x-bus.message :event="$closing" closing />
+                    @endif
                 </article>
             @endforeach
         </div>

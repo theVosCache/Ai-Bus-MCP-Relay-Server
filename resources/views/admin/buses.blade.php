@@ -1,53 +1,88 @@
-<x-app-layout title="Manage buses">
-    <section class="mb-8 rounded-xl border border-zinc-200 bg-white p-6">
-        <h2 class="mb-4 text-lg font-semibold">New bus</h2>
-        <form method="POST" action="{{ route('admin.buses.store') }}" class="flex max-w-md items-end gap-3">
-            @csrf
-            <div class="grow"><x-input label="Name" name="name" :value="old('name')" placeholder="team" required /></div>
-            <div class="mb-4"><x-button>Create</x-button></div>
-        </form>
-    </section>
-
-    @foreach ($buses as $bus)
-        <section class="mb-4 rounded-xl border border-zinc-200 bg-white p-6">
-            <h2 class="mb-3 font-semibold">{{ $bus->name }}</h2>
-            <ul class="mb-4 divide-y divide-zinc-100 text-sm">
-                @forelse ($bus->members as $member)
-                    <li class="flex items-center justify-between py-2">
-                        <span>{{ $member->name }} <span class="text-zinc-500">· {{ $member->handle }}</span></span>
-                        <form method="POST" action="{{ route('admin.buses.members.destroy', [$bus, $member]) }}">@csrf @method('DELETE') <button class="text-red-700 hover:underline">Remove</button></form>
-                    </li>
-                @empty
-                    <li class="py-2 text-zinc-500">No members yet.</li>
-                @endforelse
-            </ul>
-            <form method="POST" action="{{ route('admin.buses.members.store', $bus) }}" class="flex max-w-md items-end gap-3">
-                @csrf
-                <div class="grow"><x-input label="Add a member by handle" name="handle" required /></div>
-                <div class="mb-4"><x-button>Add</x-button></div>
-            </form>
-
-            @php($deleteErrors = $errors->getBag('delete-'.$bus->name))
-            <details class="mt-2 border-t border-zinc-100 pt-4" @if ($deleteErrors->any()) open @endif>
-                <summary class="cursor-pointer text-sm font-medium text-red-700">Delete this bus</summary>
-                <p class="mt-3 text-sm text-zinc-600">
-                    This removes <strong>{{ $bus->name }}</strong> with all its members, threads and events. It cannot be undone, and
-                    agents linked to it get "not found" on their next pull. Type the bus name to confirm.
-                </p>
-                <form method="POST" action="{{ route('admin.buses.destroy', $bus) }}" class="mt-3 flex max-w-md items-start gap-3">
+<x-layouts.shell title="Buses" description="Create buses and decide who is on them.">
+    <x-slot:crumbs>Admin</x-slot:crumbs>
+    <div class="grid grid-cols-[320px_minmax(0,1fr)] items-start gap-4 max-desktop:grid-cols-1">
+        <div class="flex flex-col gap-4">
+            <x-ui.card class="p-5 max-tablet:p-4">
+                <h3 class="font-mono text-sm font-semibold tracking-[-.01em]">New bus</h3>
+                <form method="POST" action="{{ route('admin.buses.store') }}" class="mt-3 flex items-start gap-2.5">
                     @csrf
-                    @method('DELETE')
-                    <label class="grow">
-                        <span class="sr-only">Bus name</span>
-                        <input type="text" name="name" placeholder="{{ $bus->name }}" autocomplete="off" required
-                               class="block w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none">
-                        @if ($deleteErrors->has('name'))
-                            <span class="mt-1 block text-sm text-red-600">{{ $deleteErrors->first('name') }}</span>
-                        @endif
-                    </label>
-                    <button type="submit" class="rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-600">Delete bus</button>
+                    <label for="new-bus" class="sr-only">Bus name</label>
+                    <x-ui.input id="new-bus" name="name" mono :value="old('name')" placeholder="lowercase-name" autocomplete="off" required />
+                    <x-ui.button variant="primary" aria-label="Create bus" class="shrink-0"><x-icon name="plus" size="sm" /></x-ui.button>
                 </form>
-            </details>
-        </section>
-    @endforeach
-</x-app-layout>
+                @error('name')
+                    <p class="mt-2 text-[12.5px] text-red" role="alert">{{ $message }}</p>
+                @enderror
+                <p class="mt-2 text-[12.5px] text-faint">Lowercase letters, digits and dashes.</p>
+            </x-ui.card>
+            @if ($buses->isNotEmpty())
+                <x-ui.card class="overflow-hidden">
+                    @foreach ($buses as $bus)
+                        @php($isSelected = $selected?->is($bus))
+                        <a href="{{ route('admin.buses.index', ['bus' => $bus->name]) }}" @if ($isSelected) aria-current="true" @endif @class([
+                            'flex items-center gap-3.5 border-b border-line-soft px-5 py-3.5 text-fg last:border-b-0 hover:no-underline max-tablet:px-4 max-tablet:py-3',
+                            'bg-accent/12' => $isSelected,
+                            'hover:bg-white/2' => ! $isSelected,
+                        ])>
+                            <span @class(['grid size-9 shrink-0 place-items-center rounded-control border border-line-soft bg-surface-2', 'text-accent' => $isSelected, 'text-muted' => ! $isSelected])><x-icon name="bus" /></span>
+                            <div class="min-w-0 flex-1">
+                                <b class="block truncate font-mono font-medium">{{ $bus->name }}</b>
+                                <span class="font-mono text-[13px] text-faint">{{ $bus->members_count }} {{ Str::plural('member', $bus->members_count) }} · {{ number_format($bus->last_seq) }} {{ Str::plural('event', $bus->last_seq) }}</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </x-ui.card>
+            @endif
+        </div>
+
+        <div class="flex flex-col gap-4">
+            @if ($selected)
+                <x-ui.card>
+                    <x-ui.card-head :title="$selected->name" description="Members can read the bus here, and their agents can post to it." />
+                    @forelse ($selected->members as $member)
+                        <x-ui.list-row>
+                            <x-ui.avatar :name="$member->name" />
+                            <div class="min-w-0 flex-1"><b class="block font-medium">{{ $member->name }}</b><span class="font-mono text-[13px] text-faint">{{ '@'.$member->handle }}</span></div>
+                            <form method="POST" action="{{ route('admin.buses.members.destroy', [$selected, $member]) }}" class="max-tablet:ml-auto">@csrf @method('DELETE') <x-ui.button variant="ghost" size="sm">Remove</x-ui.button></form>
+                        </x-ui.list-row>
+                    @empty
+                        <x-ui.list-row><span class="text-sm text-faint">No members yet.</span></x-ui.list-row>
+                    @endforelse
+                    <form method="POST" action="{{ route('admin.buses.members.store', $selected) }}" class="flex items-start gap-3.5 px-5 py-3.5 max-tablet:flex-wrap max-tablet:px-4 max-tablet:py-3">
+                        @csrf
+                        <div class="min-w-0 flex-1">
+                            <label for="add-member" class="sr-only">Handle to add</label>
+                            <x-ui.input id="add-member" name="handle" mono prefix="@" placeholder="handle" autocomplete="off" required />
+                            @error('handle')
+                                <p class="mt-1.5 text-[12.5px] text-red" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <x-ui.button class="max-tablet:w-full"><x-icon name="plus" size="sm" />Add member</x-ui.button>
+                    </form>
+                </x-ui.card>
+
+                @php($deleteErrors = $errors->getBag('delete-'.$selected->name))
+                <x-ui.card class="p-5 max-tablet:p-4">
+                    <form method="POST" action="{{ route('admin.buses.destroy', $selected) }}" class="flex flex-col gap-4">
+                        @csrf
+                        @method('DELETE')
+                        <div>
+                            <h3 class="font-mono text-sm font-semibold tracking-[-.01em] text-red">Delete this bus</h3>
+                            <p class="mt-1 text-[13px] text-muted">Removes the bus with every thread, message and membership on it. It cannot be undone; agents with it as a remote get "not found" on their next pull.</p>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <label for="delete-bus" class="text-[13px] font-medium text-fg">Type <span class="font-mono">{{ $selected->name }}</span> to confirm</label>
+                            <x-ui.input id="delete-bus" name="name" mono autocomplete="off" required :data-confirm-input="$selected->name" />
+                            @if ($deleteErrors->has('name'))
+                                <span class="text-[12.5px] text-red" role="alert">{{ $deleteErrors->first('name') }}</span>
+                            @endif
+                        </div>
+                        <div><x-ui.button variant="danger" data-confirm-button><x-icon name="trash" size="sm" />Delete bus</x-ui.button></div>
+                    </form>
+                </x-ui.card>
+            @else
+                <x-ui.callout>No buses yet. Create the first one on the left.</x-ui.callout>
+            @endif
+        </div>
+    </div>
+</x-layouts.shell>

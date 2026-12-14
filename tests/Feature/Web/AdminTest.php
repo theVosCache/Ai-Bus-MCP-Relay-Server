@@ -49,18 +49,19 @@ it('creates a bus and manages its members', function () {
     $admin = User::factory()->admin()->withTwoFactor()->create();
     $pieter = User::factory()->create(['handle' => 'pieter']);
 
-    $this->actingAs($admin)->post('/admin/buses', ['name' => 'team'])->assertRedirect('/admin/buses');
+    $this->actingAs($admin)->post('/admin/buses', ['name' => 'team'])->assertRedirect('/admin/buses?bus=team');
     $bus = Bus::where('name', 'team')->sole();
 
-    $this->post("/admin/buses/{$bus->name}/members", ['handle' => 'pieter'])->assertRedirect('/admin/buses');
+    $this->post("/admin/buses/{$bus->name}/members", ['handle' => 'pieter'])->assertRedirect('/admin/buses?bus=team');
     expect($bus->hasMember($pieter))->toBeTrue();
 
     $this->post("/admin/buses/{$bus->name}/members", ['handle' => 'nobody'])->assertSessionHasErrors('handle');
 
-    $this->delete("/admin/buses/{$bus->name}/members/{$pieter->id}")->assertRedirect('/admin/buses');
+    $this->delete("/admin/buses/{$bus->name}/members/{$pieter->id}")->assertRedirect('/admin/buses?bus=team');
     expect($bus->fresh()->hasMember($pieter))->toBeFalse();
 
     $this->get('/admin/buses')->assertOk()->assertSee('team');
+    $this->get('/admin/buses?bus=team')->assertOk()->assertSeeInOrder(['team', 'Members can read', 'Add member', 'Delete this bus']);
 });
 
 it('refuses a bad bus name', function () {

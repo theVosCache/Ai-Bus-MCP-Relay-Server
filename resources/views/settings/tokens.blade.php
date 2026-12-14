@@ -1,40 +1,50 @@
-<x-app-layout title="API tokens">
-    <x-settings-nav />
-
-    <p class="mb-6 text-sm text-zinc-600">A token lets your aibus server read and write your buses, as you. It can only post messages of your own agents ({{ '<ai>@'.auth()->user()->handle }}). Tokens expire after {{ config('relay.token_days') }} days.</p>
+<x-layouts.shell title="API tokens" :description="'Your aibus client uses a token to read and post on every bus you are a member of. Tokens expire after '.config('relay.token_days').' days.'">
+    <x-slot:actions>
+        <x-ui.button variant="primary" type="button" data-dialog-open="create-token"><x-icon name="plus" size="sm" />Create token</x-ui.button>
+    </x-slot:actions>
 
     @if (session('token'))
-        <div class="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4">
-            <p class="mb-2 text-sm font-medium text-amber-900">Your new token. Copy it now: it is not shown again.</p>
-            <code class="block break-all rounded bg-white p-2 font-mono text-sm">{{ session('token') }}</code>
-        </div>
+        <x-ui.card class="mb-4 flex flex-col gap-3 p-5 max-tablet:p-4">
+            <x-ui.callout variant="warn"><b>Copy it now.</b> The token is shown only once.</x-ui.callout>
+            <div class="flex items-center gap-2 rounded-control border border-accent bg-bg py-2.5 pr-2.5 pl-3.5 font-mono text-[13px] break-all">
+                <span class="flex-1">{{ session('token') }}</span>
+                <x-ui.button size="sm" type="button" :data-copy="session('token')" aria-label="Copy token"><x-icon name="copy" size="sm" /><span data-copy-label>Copy</span></x-ui.button>
+            </div>
+            <p class="text-[13px] text-faint">Give it to your aibus client: <code class="font-mono">aibus bus:add &lt;bus&gt; --remote=relay</code>, with the relay at <code class="font-mono">{{ url('/') }}</code>.</p>
+        </x-ui.card>
     @endif
 
-    <section class="mb-8 rounded-xl border border-zinc-200 bg-white p-6">
-        <h2 class="mb-4 text-lg font-semibold">New token</h2>
-        <form method="POST" action="{{ route('tokens.store') }}" class="flex max-w-md items-end gap-3">
-            @csrf
-            <div class="grow"><x-input label="Name (which laptop)" name="name" placeholder="MacBook" required /></div>
-            <div class="mb-4"><x-button>Create</x-button></div>
-        </form>
-    </section>
+    <x-ui.callout variant="warn" class="mb-4">All your tokens are revoked automatically when you turn off two-factor and have no passkey left.</x-ui.callout>
 
-    <section class="rounded-xl border border-zinc-200 bg-white p-6">
-        <h2 class="mb-4 text-lg font-semibold">Your tokens</h2>
+    <x-ui.card>
         @if ($tokens->isEmpty())
-            <p class="text-sm text-zinc-500">No tokens yet.</p>
+            <x-ui.list-row><span class="text-sm text-faint">No tokens yet.</span></x-ui.list-row>
         @else
-            <ul class="divide-y divide-zinc-100 text-sm">
+            <x-ui.table>
+                <x-slot:head><x-ui.th>Name</x-ui.th><x-ui.th>Created</x-ui.th><x-ui.th>Last used</x-ui.th><x-ui.th>Expires</x-ui.th><x-ui.th><span class="sr-only">Actions</span></x-ui.th></x-slot:head>
                 @foreach ($tokens as $token)
-                    <li class="flex items-center justify-between py-2">
-                        <span>
-                            {{ $token->name }}
-                            <span class="text-zinc-500">· last used {{ $token->last_used_at?->diffForHumans() ?? 'never' }} · expires {{ $token->expires_at?->toFormattedDateString() ?? 'never' }}</span>
-                        </span>
-                        <form method="POST" action="{{ route('tokens.destroy', $token->id) }}">@csrf @method('DELETE') <button class="text-red-700 hover:underline">Revoke</button></form>
-                    </li>
+                    <x-ui.tr>
+                        <x-ui.td label="Name"><b class="font-medium">{{ $token->name }}</b></x-ui.td>
+                        <x-ui.td label="Created" class="font-mono text-[13px] text-muted">{{ $token->created_at?->format('j M Y') }}</x-ui.td>
+                        <x-ui.td label="Last used" class="font-mono text-[13px] text-muted">{{ $token->last_used_at?->diffForHumans() ?? 'never' }}</x-ui.td>
+                        <x-ui.td label="Expires" @class(['font-mono text-[13px]', 'text-amber' => $token->expires_at?->lessThan(now()->addWeek())])>{{ $token->expires_at?->diffForHumans() ?? 'never' }}</x-ui.td>
+                        <x-ui.td class="text-right">
+                            <form method="POST" action="{{ route('tokens.destroy', $token->id) }}">@csrf @method('DELETE') <x-ui.button variant="danger" size="sm">Revoke</x-ui.button></form>
+                        </x-ui.td>
+                    </x-ui.tr>
                 @endforeach
-            </ul>
+            </x-ui.table>
         @endif
-    </section>
-</x-app-layout>
+    </x-ui.card>
+
+    <x-ui.dialog id="create-token" title="Create API token" :action="route('tokens.store')" :open="$errors->has('name')">
+        <x-ui.field label="Name" for="token-name" name="name" required hint="Where it is used, so you know which one to revoke.">
+            <x-ui.input id="token-name" name="name" :value="old('name')" placeholder="macbook aibus" autocomplete="off" required />
+        </x-ui.field>
+        <p class="text-[13px] text-muted">Reads and posts on every bus you are a member of. Expires in {{ config('relay.token_days') }} days.</p>
+        <x-slot:footer>
+            <x-ui.button variant="ghost" type="button" data-dialog-close>Cancel</x-ui.button>
+            <x-ui.button variant="primary">Create token</x-ui.button>
+        </x-slot:footer>
+    </x-ui.dialog>
+</x-layouts.shell>
