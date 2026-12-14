@@ -16,6 +16,12 @@ it('asks an admin for strong authentication first', function () {
     $this->actingAs(User::factory()->admin()->create())->get('/admin/users')->assertRedirect('/settings/security');
 });
 
+it('lets an admin in without strong authentication when the app runs locally', function () {
+    app()->detectEnvironment(fn (): string => 'local');
+
+    $this->actingAs(User::factory()->admin()->create())->get('/admin/users')->assertOk();
+});
+
 it('adds a person, who gets a link to set a password', function () {
     Notification::fake();
     $admin = User::factory()->admin()->withTwoFactor()->create();

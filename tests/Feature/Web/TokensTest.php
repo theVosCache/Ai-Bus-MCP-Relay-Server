@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -20,6 +21,17 @@ it('asks for two-factor or a passkey before tokens can be made', function () {
 
     $this->withSession(confirmedSession())->post('/settings/tokens', ['name' => 'MacBook'])->assertRedirect('/settings/security');
     expect(PersonalAccessToken::count())->toBe(0);
+});
+
+it('lets a person make tokens without two-factor or a passkey when the app runs locally', function () {
+    app()->detectEnvironment(fn (): string => 'local');
+    $this->withoutMiddleware(PreventRequestForgery::class);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get('/settings/tokens')->assertOk();
+    $this->withSession(confirmedSession())->post('/settings/tokens', ['name' => 'MacBook'])->assertRedirect('/settings/tokens');
+
+    expect($user->tokens()->count())->toBe(1);
 });
 
 it('needs a recent password confirmation to make a token', function () {
@@ -86,4 +98,14 @@ it('revokes every token when the last passkey is removed and two-factor is off',
     $this->actingAs($user)->withSession(confirmedSession())->deleteJson("/user/passkeys/{$passkey->id}")->assertSuccessful();
 
     expect($user->tokens()->count())->toBe(0);
+});
+
+it('keeps the tokens when two-factor goes off while the app runs locally', function () {
+    app()->detectEnvironment(fn (): string => 'local');
+    $user = User::factory()->create();
+    $user->createToken('laptop', ['bus:read']);
+
+    event(new TwoFactorAuthenticationDisabled($user));
+
+    expect($user->tokens()->count())->toBe(1);
 });

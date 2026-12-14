@@ -102,11 +102,14 @@ Served by Herd on `https://aibus-relay.test` (TLS, which passkeys need). SQLite 
   with another text it is refused (`409 client_ref_reused`).
 - **Order:** the bus row is locked (`lockForUpdate`) while the next `seq` is given, and `(bus, seq)` is unique.
 - **Admin pages** need an admin and strong authentication; the tokens page needs strong authentication.
+- **Locally** (`APP_ENV=local`) strong authentication is not required: tokens and the admin pages work without
+  two-factor or a passkey, and tokens are not revoked when two-factor or a passkey is removed
+  (`User::meetsStrongAuthenticationRequirement()`). Every other environment needs it.
 - **CSP:** scripts and styles only from the site, with a nonce (`Vite::useCspNonce()`); no inline script.
 - **Rector** skips `app/Standard` so the copy stays identical to ai-bus-mcp's. `LevelSetList::UP_TO_PHP_84` is left out
   of `rector.php` because Rector deprecated it; `withPhpSets()` takes the PHP version from `composer.json`.
-- **Local test data:** `php artisan migrate:fresh --seed` (refuses to run in production) makes an admin with
-  two-factor, a second person and a bus `team`; the credentials are in `database/seeders/DatabaseSeeder.php`.
+- **Local test data:** `php artisan migrate:fresh --seed` (refuses to run in production) makes an admin
+  (without two-factor, which is not needed locally), a second person and a bus `team`; the credentials are in `database/seeders/DatabaseSeeder.php`.
 
 ## Checked
 

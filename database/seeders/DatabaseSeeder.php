@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
     {
         throw_if(app()->isProduction(), RuntimeException::class, 'The test data is for local use only.');
 
-        $admin = User::factory()->admin()->withTwoFactor()->create([
+        $admin = User::factory()->admin()->create([
             'name' => 'Relay Admin',
             'email' => 'admin@aibus-relay.test',
             'handle' => 'admin',

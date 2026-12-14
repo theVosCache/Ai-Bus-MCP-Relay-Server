@@ -54,6 +54,15 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
+     * Whether the account may use what needs strong authentication (API tokens, the admin pages). When the app runs
+     * locally (APP_ENV=local) two-factor and passkeys are not required.
+     */
+    public function meetsStrongAuthenticationRequirement(): bool
+    {
+        return app()->isLocal() || $this->hasStrongAuthentication();
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

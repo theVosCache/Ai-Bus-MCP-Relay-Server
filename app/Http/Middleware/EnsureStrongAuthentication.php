@@ -10,7 +10,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Pages that need two-factor authentication or a passkey on the account (tokens, admin).
+ * Pages that need two-factor authentication or a passkey on the account (tokens, admin), except when the app runs
+ * locally.
  */
 final class EnsureStrongAuthentication
 {
@@ -21,7 +22,7 @@ final class EnsureStrongAuthentication
     {
         $user = $request->user();
 
-        if ($user instanceof User && ! $user->hasStrongAuthentication()) {
+        if ($user instanceof User && ! $user->meetsStrongAuthenticationRequirement()) {
             return to_route('security.show')->with('status', 'Set up two-factor authentication or a passkey first.');
         }
 
