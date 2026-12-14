@@ -93,6 +93,31 @@ Blade with Tailwind, and a little JavaScript for passkeys (`@laravel/passkeys`).
 
 Served by Herd on `https://aibus-relay.test` (TLS, which passkeys need). SQLite for development.
 
+## Decisions made while building
+
+- **Tokens and strong authentication:** a token can only be made with two-factor confirmed (a secret that is not
+  confirmed does not count) or a passkey. When the account loses both (two-factor turned off with no passkey left, or
+  the last passkey removed while two-factor is off), all its tokens are revoked.
+- **client_ref:** unique per bus and person. The same `client_ref` with the same text returns the stored event (`200`);
+  with another text it is refused (`409 client_ref_reused`).
+- **Order:** the bus row is locked (`lockForUpdate`) while the next `seq` is given, and `(bus, seq)` is unique.
+- **Admin pages** need an admin and strong authentication; the tokens page needs strong authentication.
+- **CSP:** scripts and styles only from the site, with a nonce (`Vite::useCspNonce()`); no inline script.
+- **Rector** skips `app/Standard` so the copy stays identical to ai-bus-mcp's. `LevelSetList::UP_TO_PHP_84` is left out
+  of `rector.php` because Rector deprecated it; `withPhpSets()` takes the PHP version from `composer.json`.
+- **Local test data:** `php artisan migrate:fresh --seed` (refuses to run in production) makes an admin with
+  two-factor, a second person and a bus `team`; the credentials are in `database/seeders/DatabaseSeeder.php`.
+
+## Checked
+
+- Pest (171 tests) and `composer check` pass.
+- In the browser on `https://aibus-relay.test`: password login with the two-factor code, the dashboard, a bus page,
+  creating a token (after the password confirmation), the security and admin pages, no console or CSP errors.
+- The API over https with a token: `me`, push (a DONE from someone who does not hold the task is refused), a post as
+  another person's agent is refused (403), pull with `after`, no token (401).
+- Not checked: a real passkey ceremony (it needs Touch ID or a security key in a browser), and the password-reset
+  e-mail (mail goes to the log locally).
+
 ## Not in this phase
 
 - The aibus side: a `RelayRemote` behind phase 5's `Remote` interface (push with the outbox, pull with `after`). Phase
