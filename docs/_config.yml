@@ -1,0 +1,15 @@
+title: aibus relay
+description: A server of your own that shares aibus buses between people and keeps one order of events per bus.
+remote_theme: just-the-docs/just-the-docs
+plugins:
+  - jekyll-remote-theme
+color_scheme: dark
+search_enabled: true
+heading_anchors: true
+aux_links:
+  "aibus docs": "https://thevoscache.github.io/ai-bus-mcp/"
+  "Relay on GitHub": "https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server"
+aux_links_new_tab: false
+# Internal notes, not part of the site.
+exclude:
+  - DESIGN.md
