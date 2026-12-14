@@ -164,6 +164,7 @@ return [
     'features' => [
         // No registration: admins add people (php artisan relay:user, /admin/users).
         Features::resetPasswords(),
+        Features::updateProfileInformation(),
         Features::updatePasswords(),
         Features::twoFactorAuthentication([
             'confirm' => true,

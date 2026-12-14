@@ -73,14 +73,19 @@ An event: `{seq, bus, id, type, writer, addressed_to, text, created_at}`.
 - `/login` (password or passkey), `/two-factor-challenge`, `/forgot-password`, `/reset-password/{token}`,
   `/user/confirm-password`.
 - `/dashboard`: my buses and their latest events.
-- `/buses/{bus}`: the events of a bus, newest first, paginated (read only; the agents write).
+- `/buses/{bus}`: the bus as threads, like the aibus TUI (read only; the agents write), a Livewire component that
+  polls every 15 seconds. Tabs: Open and Closed (each
+  thread with its opening message, then the replies indented under it, every message behind a bar in its writer's
+  colour; the thread with the latest message on top) and Activity (messages outside a thread, such as JOINED).
+- `/settings/account`: profile (name, e-mail, handle), browser sessions (sign out the others after the password) and
+  deleting the account.
 - `/settings/security`: password, two-factor authentication (enable, confirm, recovery codes, disable), passkeys
   (add, remove).
 - `/settings/tokens`: my tokens (create once two-factor or a passkey is set up; the token is shown once; revoke).
 - `/admin/users`, `/admin/buses` (admins): create users (they get a set-password link), create buses, add and remove
-  members.
+  members, and delete a bus with everything on it after typing its name.
 
-Blade with Tailwind, and a little JavaScript for passkeys (`@laravel/passkeys`).
+Blade with Tailwind, Livewire for the bus page, and a little JavaScript for passkeys (`@laravel/passkeys`).
 
 ## Code
 
@@ -114,6 +119,14 @@ Served by Herd on `https://aibus-relay.test` (TLS, which passkeys need). SQLite 
   locally it needs no code. The admin picks a password there (no reset e-mail), is signed in, and still has to set up
   two-factor or a passkey before the admin and tokens pages open outside local. A cache lock and a second look for
   accounts inside it stop two requests at once from both making an admin. The form is throttled (5 a minute).
+- **Livewire** runs in its CSP-safe mode (`csp_safe`, the Alpine CSP build, no `unsafe-eval`) with its assets placed
+  in the layout (`@livewireStyles`, `@livewireScripts`), which take the Vite nonce, so the strict CSP stays. The bus
+  page checks membership on every poll, and a fold that is open stays open across polls (`wire:ignore.self`).
+- **Handle:** can change on the account page until a token or a message on a bus uses it.
+- **Deleting an account** needs the password and is refused for the last admin. Every thread the person opened is
+  deleted with all its replies (of others too); their other messages (replies in threads of others, JOINED, LEFT),
+  tokens, passkeys, memberships and sessions go with the account. aibus servers that already pulled those messages
+  keep their copies.
 - **Local test data:** `php artisan migrate:fresh --seed` (refuses to run in production) makes an admin
   (without two-factor, which is not needed locally), a second person and a bus `team`; the credentials are in `database/seeders/DatabaseSeeder.php`.
 

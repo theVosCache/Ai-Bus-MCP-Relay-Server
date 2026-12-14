@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BusController;
 use App\Http\Controllers\Admin\BusMemberController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\ShowSecuritySettingsController;
 use App\Http\Controllers\Settings\TokenController;
 use App\Http\Controllers\SetupController;
@@ -22,6 +23,9 @@ Route::middleware(['guest', 'setup-open'])->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/buses/{bus}', ShowBusController::class)->name('buses.show');
+    Route::get('/settings/account', [AccountController::class, 'show'])->name('account.show');
+    Route::delete('/settings/account', [AccountController::class, 'destroy'])->name('account.destroy');
+    Route::delete('/settings/sessions', [AccountController::class, 'logOutOtherSessions'])->name('sessions.destroy');
     Route::get('/settings/security', ShowSecuritySettingsController::class)->name('security.show');
 
     Route::middleware('strong-auth')->group(function (): void {
@@ -35,6 +39,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
         Route::get('/buses', [BusController::class, 'index'])->name('buses.index');
         Route::post('/buses', [BusController::class, 'store'])->name('buses.store');
+        Route::delete('/buses/{bus}', [BusController::class, 'destroy'])->name('buses.destroy');
         Route::post('/buses/{bus}/members', [BusMemberController::class, 'store'])->name('buses.members.store');
         Route::delete('/buses/{bus}/members/{user}', [BusMemberController::class, 'destroy'])->name('buses.members.destroy');
     });

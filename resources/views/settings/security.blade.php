@@ -1,4 +1,6 @@
 <x-app-layout title="Security">
+    <x-settings-nav />
+
     <div class="space-y-8">
         <section class="rounded-xl border border-zinc-200 bg-white p-6">
             <h2 class="mb-1 text-lg font-semibold">Two-factor authentication</h2>
@@ -70,8 +72,8 @@
             <form method="POST" action="{{ route('user-password.update') }}" class="max-w-sm">
                 @csrf
                 @method('PUT')
-                <x-input label="Current password" name="current_password" type="password" autocomplete="current-password" />
-                <x-input label="New password" name="password" type="password" autocomplete="new-password" />
+                <x-input label="Current password" name="current_password" type="password" bag="updatePassword" autocomplete="current-password" />
+                <x-input label="New password" name="password" type="password" bag="updatePassword" autocomplete="new-password" />
                 <x-input label="New password again" name="password_confirmation" type="password" autocomplete="new-password" />
                 <x-button>Change password</x-button>
             </form>

@@ -63,6 +63,15 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
+     * Whether the handle is used: by a token (aibus posts as <ai>@<handle>) or by a message on a bus. Then it cannot
+     * change any more.
+     */
+    public function handleIsInUse(): bool
+    {
+        return $this->tokens()->exists() || BusEvent::query()->where('user_id', $this->id)->exists();
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

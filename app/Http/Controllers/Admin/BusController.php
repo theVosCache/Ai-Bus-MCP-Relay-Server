@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Buses\CreateBus;
+use App\Actions\Buses\DeleteBus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\DestroyBusRequest;
 use App\Http\Requests\Admin\StoreBusRequest;
 use App\Models\Bus;
 use Illuminate\Http\RedirectResponse;
@@ -23,5 +25,12 @@ final class BusController extends Controller
         $bus = $createBus->execute($request->toData());
 
         return to_route('admin.buses.index')->with('status', "Created bus {$bus->name}.");
+    }
+
+    public function destroy(DestroyBusRequest $request, Bus $bus, DeleteBus $deleteBus): RedirectResponse
+    {
+        $deleteBus->execute($bus);
+
+        return to_route('admin.buses.index')->with('status', "Deleted bus {$bus->name} and everything on it.");
     }
 }

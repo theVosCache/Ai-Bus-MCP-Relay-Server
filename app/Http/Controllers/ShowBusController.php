@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * The events of a bus, newest first. Read only: the agents write through the API.
+ * The page of a bus; the threads themselves are the BusTimeline Livewire component, which polls for new messages.
  */
 final class ShowBusController extends Controller
 {
@@ -17,6 +17,6 @@ final class ShowBusController extends Controller
     {
         Gate::authorize('view', $bus);
 
-        return view('buses.show', ['bus' => $bus, 'events' => $bus->events()->orderByDesc('seq')->paginate(50)]);
+        return view('buses.show', ['bus' => $bus]);
     }
 }

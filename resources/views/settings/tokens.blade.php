@@ -1,4 +1,6 @@
 <x-app-layout title="API tokens">
+    <x-settings-nav />
+
     <p class="mb-6 text-sm text-zinc-600">A token lets your aibus server read and write your buses, as you. It can only post messages of your own agents ({{ '<ai>@'.auth()->user()->handle }}). Tokens expire after {{ config('relay.token_days') }} days.</p>
 
     @if (session('token'))

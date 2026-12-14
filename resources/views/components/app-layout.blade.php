@@ -4,15 +4,12 @@
         <nav class="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3 text-sm">
             <a href="{{ route('dashboard') }}" class="font-semibold">🤖 aibus relay</a>
             <a href="{{ route('dashboard') }}" class="text-zinc-600 hover:text-zinc-900">Buses</a>
-            @if (Route::has('tokens.index'))
-                <a href="{{ route('tokens.index') }}" class="text-zinc-600 hover:text-zinc-900">Tokens</a>
-            @endif
-            <a href="{{ route('security.show') }}" class="text-zinc-600 hover:text-zinc-900">Security</a>
+            <a href="{{ route('account.show') }}" class="text-zinc-600 hover:text-zinc-900">Account</a>
             @if (auth()->user()->is_admin && Route::has('admin.users.index'))
                 <a href="{{ route('admin.users.index') }}" class="text-zinc-600 hover:text-zinc-900">People</a>
                 <a href="{{ route('admin.buses.index') }}" class="text-zinc-600 hover:text-zinc-900">Manage buses</a>
             @endif
-            <span class="ml-auto text-zinc-500">{{ auth()->user()->name }} ({{ auth()->user()->handle }})</span>
+            <a href="{{ route('account.show') }}" class="ml-auto text-zinc-500 hover:text-zinc-900">{{ auth()->user()->name }} ({{ auth()->user()->handle }})</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button class="text-zinc-600 hover:text-zinc-900">Sign out</button>
