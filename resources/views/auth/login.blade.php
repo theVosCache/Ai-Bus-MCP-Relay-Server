@@ -1,4 +1,9 @@
 <x-guest-layout title="Sign in">
+    @if ($setupIsOpen ?? false)
+        <p class="mb-6 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            The relay has no accounts yet. <a href="{{ route('setup.show') }}" class="font-medium underline">Set up the relay</a> to create the first admin.
+        </p>
+    @endif
     <form method="POST" action="{{ route('login') }}">
         @csrf
         <x-input label="E-mail" name="email" type="email" :value="old('email')" autocomplete="username webauthn" required autofocus />

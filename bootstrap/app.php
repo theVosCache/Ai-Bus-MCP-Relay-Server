@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Exceptions\RelayException;
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\EnsureSetupIsOpen;
 use App\Http\Middleware\EnsureStrongAuthentication;
 use App\Relay\ErrorCode;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
             'strong-auth' => EnsureStrongAuthentication::class,
+            'setup-open' => EnsureSetupIsOpen::class,
         ]);
         $middleware->web(append: [AddSecurityHeaders::class]);
     })

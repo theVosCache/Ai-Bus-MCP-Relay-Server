@@ -8,10 +8,16 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Settings\ShowSecuritySettingsController;
 use App\Http\Controllers\Settings\TokenController;
+use App\Http\Controllers\SetupController;
 use App\Http\Controllers\ShowBusController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+
+Route::middleware(['guest', 'setup-open'])->group(function (): void {
+    Route::get('/setup', [SetupController::class, 'show'])->name('setup.show');
+    Route::post('/setup', [SetupController::class, 'store'])->middleware('throttle:5,1')->name('setup.store');
+});
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');

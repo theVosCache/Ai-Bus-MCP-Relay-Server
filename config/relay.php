@@ -19,4 +19,10 @@ return [
      */
     'token_days' => (int) env('RELAY_TOKEN_DAYS', 90),
 
+    /*
+     * The code the one-time setup screen (/setup) asks for before it creates the first admin. Outside local the
+     * screen is off while this is empty; locally it needs no code.
+     */
+    'setup_code' => (string) env('RELAY_SETUP_CODE', ''),
+
 ];

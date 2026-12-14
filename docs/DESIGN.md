@@ -14,8 +14,8 @@ aibus.
   (`user@<handle>`). A token of one person cannot post as another.
 - **Admins** (a flag on the user) create users and buses and decide who is a member of which bus.
 
-There is no open registration. The first admin is made with `php artisan relay:user`; an admin adds the others on the
-website, and they get a link to set their password.
+There is no open registration. The first admin is made on the one-time setup screen (`/setup`) or with
+`php artisan relay:user`; an admin adds the others on the website, and they get a link to set their password.
 
 ## Signing in (Fortify)
 
@@ -69,6 +69,7 @@ An event: `{seq, bus, id, type, writer, addressed_to, text, created_at}`.
 
 ## Website
 
+- `/setup`: the one-time setup screen that creates the first admin (see the decisions below).
 - `/login` (password or passkey), `/two-factor-challenge`, `/forgot-password`, `/reset-password/{token}`,
   `/user/confirm-password`.
 - `/dashboard`: my buses and their latest events.
@@ -108,6 +109,11 @@ Served by Herd on `https://aibus-relay.test` (TLS, which passkeys need). SQLite 
 - **CSP:** scripts and styles only from the site, with a nonce (`Vite::useCspNonce()`); no inline script.
 - **Rector** skips `app/Standard` so the copy stays identical to ai-bus-mcp's. `LevelSetList::UP_TO_PHP_84` is left out
   of `rector.php` because Rector deprecated it; `withPhpSets()` takes the PHP version from `composer.json`.
+- **First-run setup (`/setup`):** open only while the relay has no accounts; then it answers 404. Outside local it
+  also asks for the setup code from `RELAY_SETUP_CODE` (compared with `hash_equals`) and is off while that is empty;
+  locally it needs no code. The admin picks a password there (no reset e-mail), is signed in, and still has to set up
+  two-factor or a passkey before the admin and tokens pages open outside local. A cache lock and a second look for
+  accounts inside it stop two requests at once from both making an admin. The form is throttled (5 a minute).
 - **Local test data:** `php artisan migrate:fresh --seed` (refuses to run in production) makes an admin
   (without two-factor, which is not needed locally), a second person and a bus `team`; the credentials are in `database/seeders/DatabaseSeeder.php`.
 
