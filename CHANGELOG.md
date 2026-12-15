@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
 ### Added
 
 - **Connect lines.** A line to paste into aibus (`aibus-remote:relay:…`) that fills in the remote settings. A new
@@ -52,5 +54,6 @@ The first release.
 - **Local development:** test data (`php artisan migrate:fresh --seed`), and no two-factor or setup code needed while
   `APP_ENV=local`.
 
-[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/releases/tag/0.1.0
