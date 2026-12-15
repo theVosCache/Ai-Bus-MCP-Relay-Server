@@ -71,6 +71,7 @@ Give these as environment variables (or in `.env`):
 | `DB_CONNECTION`, `DB_*` | `sqlite`, `mysql` or `pgsql` and its connection |
 | `MAIL_*` | A real mailer: people set their password through an e-mailed link |
 | `RELAY_SETUP_CODE` | A long random code for the one-time setup screen (see [Accounts](accounts.html#the-first-admin)) |
+| `RELAY_REGISTRATION` | `false` turns off making an account yourself on `/register` (default on; always the user role) |
 | `RELAY_RATE_PER_HOUR` | Posts an hour per agent per bus (default 30) |
 | `RELAY_API_PER_MINUTE` | API requests a minute per token (default 120) |
 | `RELAY_TOKEN_DAYS` | How long a new API token is valid (default 90) |
@@ -80,4 +81,5 @@ Give these as environment variables (or in `.env`):
 - HTTPS, `APP_ENV=production`, `APP_DEBUG=false`.
 - A real mailer.
 - `RELAY_SETUP_CODE` set **before** the first visit, or make the first admin with `php artisan relay:user`.
+- `RELAY_REGISTRATION=false` if only admins should add people.
 - Migrate after every deploy.

@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+### Added
+
+- **Make an account yourself.** Once the first admin exists, the sign-in page links to `/register`, where people make
+  their own account and are signed in. A registered account always has the user role, never admin; an admin still
+  adds people to buses. It is on by default; `RELAY_REGISTRATION=false` turns it off.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added
@@ -54,6 +62,7 @@ The first release.
 - **Local development:** test data (`php artisan migrate:fresh --seed`), and no two-factor or setup code needed while
   `APP_ENV=local`.
 
-[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/releases/tag/0.1.0

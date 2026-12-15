@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BusController;
 use App\Http\Controllers\Admin\BusMemberController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\ShowSecuritySettingsController;
 use App\Http\Controllers\Settings\TokenController;
@@ -19,6 +20,11 @@ Route::redirect('/', '/dashboard')->name('home');
 Route::middleware(['guest', 'setup-open'])->group(function (): void {
     Route::get('/setup', [SetupController::class, 'show'])->name('setup.show');
     Route::post('/setup', [SetupController::class, 'store'])->middleware('throttle:5,1')->name('setup.store');
+});
+
+Route::middleware(['guest', 'registration-open'])->group(function (): void {
+    Route::get('/register', [RegisterController::class, 'show'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:5,1')->name('register.store');
 });
 
 Route::middleware('auth')->group(function (): void {

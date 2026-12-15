@@ -25,4 +25,10 @@ return [
      */
     'setup_code' => (string) env('RELAY_SETUP_CODE', ''),
 
+    /*
+     * Whether people can make an account themselves on /register. They always get the user role, never admin. It
+     * opens only once the first admin exists.
+     */
+    'registration' => (bool) env('RELAY_REGISTRATION', true),
+
 ];

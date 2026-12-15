@@ -11,7 +11,10 @@ it('shows the login page with a passkey sign-in', function () {
         ->assertSee('Sign in with a passkey');
 });
 
-it('has no open registration', function () {
+it('has no registration when it is turned off', function () {
+    config()->set('relay.registration', false);
+    User::factory()->admin()->create();
+
     $this->get('/register')->assertNotFound();
     $this->post('/register', ['email' => 'someone@example.com'])->assertNotFound();
 });

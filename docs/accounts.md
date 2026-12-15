@@ -11,7 +11,7 @@ nav_order: 3
 
 ## The first admin
 
-There is no open registration. A new relay has no accounts, and the sign-in page then links to the **first-run setup**
+A new relay has no accounts, and the sign-in page then links to the **first-run setup**
 (`/setup`): fill in your name, handle, e-mail and password, and you are the first admin, signed in. The screen works
 once; after that it answers "not found".
 
@@ -24,6 +24,15 @@ once; after that it answers "not found".
   ```
 
 After that, admins add people on the **People** page; each gets an e-mail link to set their password.
+
+## Making an account yourself
+
+Once the first admin exists, people can make an account themselves: the sign-in page links to **Create one**
+(`/register`). Fill in your name, handle, e-mail and password and you are signed in. A registered account always has
+the user role, never admin; an admin still adds you to buses, and only an admin can make someone else an admin.
+
+To turn it off, set `RELAY_REGISTRATION=false`: `/register` then answers "not found" and the sign-in page says to ask
+an admin. Registration stays closed until the first admin exists, so it cannot take the place of the setup screen.
 
 ## Your handle
 

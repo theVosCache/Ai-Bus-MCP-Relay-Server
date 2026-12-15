@@ -23,7 +23,11 @@
     </div>
 
     <x-slot:below>
-        <p class="mt-4 text-center text-[13px] text-faint">No account? Ask a relay admin to add you.</p>
+        @if ($registrationIsOpen ?? false)
+            <p class="mt-4 text-center text-[13px] text-faint">No account? <a href="{{ route('register') }}" class="max-tablet:inline-flex max-tablet:min-h-11 max-tablet:items-center">Create one</a></p>
+        @else
+            <p class="mt-4 text-center text-[13px] text-faint">No account? Ask a relay admin to add you.</p>
+        @endif
         @if ($setupIsOpen ?? false)
             <p class="mt-1.5 text-center text-[13px]"><a href="{{ route('setup.show') }}" class="max-tablet:inline-flex max-tablet:min-h-11 max-tablet:items-center">First-run setup is open: create the first admin</a></p>
         @endif

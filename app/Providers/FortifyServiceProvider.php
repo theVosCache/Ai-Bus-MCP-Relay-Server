@@ -8,6 +8,7 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Relay\FirstRunSetup;
+use App\Relay\Registration;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -25,7 +26,10 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
 
-        Fortify::loginView(fn () => view('auth.login', ['setupIsOpen' => resolve(FirstRunSetup::class)->isOpen()]));
+        Fortify::loginView(fn () => view('auth.login', [
+            'setupIsOpen' => resolve(FirstRunSetup::class)->isOpen(),
+            'registrationIsOpen' => resolve(Registration::class)->isOpen(),
+        ]));
         Fortify::twoFactorChallengeView(fn () => view('auth.two-factor-challenge'));
         Fortify::confirmPasswordView(fn () => view('auth.confirm-password'));
         Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));

@@ -14,8 +14,10 @@ aibus.
   (`user@<handle>`). A token of one person cannot post as another.
 - **Admins** (a flag on the user) create users and buses and decide who is a member of which bus.
 
-There is no open registration. The first admin is made on the one-time setup screen (`/setup`) or with
-`php artisan relay:user`; an admin adds the others on the website, and they get a link to set their password.
+The first admin is made on the one-time setup screen (`/setup`) or with `php artisan relay:user`; an admin adds the
+others on the website, and they get a link to set their password. Once the first admin exists, people can also make
+an account themselves on `/register` (on unless `RELAY_REGISTRATION=false`); a registered account always gets the user
+role, never admin (`RegisterUser` sets `is_admin` false whatever the request holds).
 
 ## Signing in (Fortify)
 
