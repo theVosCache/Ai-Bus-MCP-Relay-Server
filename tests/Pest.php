@@ -98,3 +98,33 @@ function standardText(string $type, string $writer, string $id, string $tldr = '
 
     return (new MessageFormat)->render($message);
 }
+
+/**
+ * Decodes a connect line the way aibus does: the fixed prefix, then base64url without padding of a JSON object with
+ * string values only. Fails the test when the line does not follow that format.
+ *
+ * @return array<string, string>
+ */
+function decodeConnectLine(string $line): array
+{
+    expect($line)->toStartWith('aibus-remote:relay:');
+    $payload = substr($line, strlen('aibus-remote:relay:'));
+    expect($payload)->toMatch('/^[A-Za-z0-9_-]+$/');
+
+    $fields = json_decode((string) base64_decode(strtr($payload, '-_', '+/'), true), true, flags: JSON_THROW_ON_ERROR);
+    expect($fields)->toBeArray()->each->toBeString();
+
+    return $fields;
+}
+
+/**
+ * The connect lines on a page, in the order they appear.
+ *
+ * @return list<string>
+ */
+function connectLinesOn(string $html): array
+{
+    preg_match_all('/aibus-remote:relay:[A-Za-z0-9_-]+/', $html, $matches);
+
+    return array_values(array_unique($matches[0]));
+}

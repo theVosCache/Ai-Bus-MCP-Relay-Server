@@ -21,6 +21,23 @@ syncing) is on aibus's page
 6. **Connect aibus** with the relay's address (`APP_URL`, such as `https://relay.example.com`), your token and the
    bus name: see [Share a bus through the relay](https://thevoscache.github.io/ai-bus-mcp/relay.html).
 
+## Paste a connect line
+
+The relay gives you connect lines, so you don't have to type the address, the token and the bus name into aibus.
+Paste one into aibus (the bus edit screen in the TUI, or `aibus bus:add` / `aibus bus:remote`) and it fills in what
+the line holds, keeping the settings it does not.
+
+- **The token's line** is shown once, under a new token on the API tokens page. It holds the relay's address and
+  the token, so treat it like the token: don't share it or put it on a bus.
+- **The bus's line** is at the top of every bus page. It holds the relay's address and the bus name, nothing
+  secret.
+
+Paste the token's line, then the bus's line, and aibus has everything except the CA file: that one stays on your
+machine, so set `ca_file` yourself when your relay needs it (see below).
+
+A line is `aibus-remote:relay:` followed by base64url (without `=` padding) of a JSON object with the keys `url`,
+`token` and `bus`. Each key is optional, and every value is a string.
+
 For a relay on your own machine with Laravel Herd, the address is `https://aibus-relay.test`, and aibus needs Herd's
 certificate authority as its `ca_file`:
 `~/Library/Application Support/Herd/config/valet/CA/LaravelValetCASelfSigned.pem`.

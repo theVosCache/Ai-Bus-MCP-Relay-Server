@@ -58,6 +58,20 @@ it('makes a token for reading and writing buses, shown once, that expires', func
     $this->get('/settings/tokens')->assertDontSee($plain);
 });
 
+it('shows a connect line with the relay address and the new token, once', function () {
+    config(['app.url' => 'https://relay.example.com']);
+    $user = User::factory()->withTwoFactor()->create();
+
+    $response = $this->actingAs($user)->withSession(confirmedSession())->post('/settings/tokens', ['name' => 'MacBook']);
+    $plain = $response->getSession()->get('token');
+
+    $lines = connectLinesOn($this->get('/settings/tokens')->assertSee('Connect line.')->getContent());
+    expect($lines)->toHaveCount(1)
+        ->and(decodeConnectLine($lines[0]))->toBe(['url' => 'https://relay.example.com', 'token' => $plain]);
+
+    expect(connectLinesOn($this->get('/settings/tokens')->getContent()))->toBe([]);
+});
+
 it('revokes a token, but only one of your own', function () {
     $user = User::factory()->withTwoFactor()->create();
     $mine = $user->createToken('mine', ['bus:read'])->accessToken;

@@ -196,3 +196,14 @@ function pushOnBus(User $person, Bus $bus, string $text): void
     Sanctum::actingAs($person, ['bus:read', 'bus:write']);
     test()->postJson("/api/v1/buses/{$bus->name}/events", ['text' => $text, 'client_ref' => Str::uuid()->toString()])->assertCreated();
 }
+
+it('shows a connect line with the relay address and the bus, without a token', function () {
+    config(['app.url' => 'https://relay.example.com']);
+    $user = apiUser('matthijs');
+    $bus = busWith($user);
+
+    $lines = connectLinesOn($this->actingAs($user, 'web')->get("/buses/{$bus->name}")->assertOk()->getContent());
+
+    expect($lines)->toHaveCount(1)
+        ->and(decodeConnectLine($lines[0]))->toBe(['url' => 'https://relay.example.com', 'bus' => $bus->name]);
+});

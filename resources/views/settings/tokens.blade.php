@@ -6,11 +6,12 @@
     @if (session('token'))
         <x-ui.card class="mb-4 flex flex-col gap-3 p-5 max-tablet:p-4">
             <x-ui.callout variant="warn"><b>Copy it now.</b> The token is shown only once.</x-ui.callout>
-            <div class="flex items-center gap-2 rounded-control border border-accent bg-bg py-2.5 pr-2.5 pl-3.5 font-mono text-[13px] break-all">
-                <span class="flex-1">{{ session('token') }}</span>
-                <x-ui.button size="sm" type="button" :data-copy="session('token')" aria-label="Copy token"><x-icon name="copy" size="sm" /><span data-copy-label>Copy</span></x-ui.button>
+            <x-ui.copy-line :value="session('token')" label="Copy token" />
+            <div class="flex flex-col gap-2">
+                <p class="text-sm text-muted"><b class="font-medium text-fg">Connect line.</b> Paste it into aibus (the bus edit screen, or <code class="font-mono">bus:add</code> / <code class="font-mono">bus:remote</code>) to fill in the relay's address and this token. It holds the token: keep it to yourself.</p>
+                <x-ui.copy-line :value="\App\Relay\ConnectLine::forToken(session('token'))" label="Copy connect line" />
             </div>
-            <p class="text-[13px] text-faint">Give it to your aibus client: <code class="font-mono">aibus bus:add &lt;bus&gt; --remote=relay</code>, with the relay at <code class="font-mono">{{ url('/') }}</code>.</p>
+            <p class="text-[13px] text-faint">Or give it to your aibus client by hand: <code class="font-mono">aibus bus:add &lt;bus&gt; --remote=relay</code>, with the relay at <code class="font-mono">{{ \App\Relay\ConnectLine::baseUrl() }}</code>.</p>
         </x-ui.card>
     @endif
 

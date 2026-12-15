@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **Connect lines.** A line to paste into aibus (`aibus-remote:relay:…`) that fills in the remote settings. A new
+  token comes with a line holding the relay's address and that token, shown once like the token itself. Every bus
+  page shows a line holding the relay's address and the bus name, which holds nothing secret.
 - A documentation site at https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/: install and deploy, accounts and
   tokens, buses and members, using the relay with aibus, and the API v1. It links to the aibus docs and the message
   standard.
