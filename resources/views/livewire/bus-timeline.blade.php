@@ -21,7 +21,7 @@
                         <x-bus.time :at="$event->created_at" class="font-mono text-[12.5px] text-faint max-desktop:col-start-2 max-desktop:row-start-1" />
                         <x-ui.agent class="min-w-0 max-desktop:col-start-1 max-desktop:row-start-1">{{ $event->writer }}</x-ui.agent>
                         <span class="min-w-0 max-desktop:col-span-2"><x-ui.type>{{ $event->type }}</x-ui.type> <span class="text-muted">· {{ \App\Relay\MessageText::summary($event) }}</span></span>
-                        <span class="font-mono text-[12.5px] text-faint max-desktop:hidden">seq {{ $event->seq }}</span>
+                        <span class="font-mono text-[12.5px] text-faint max-desktop:hidden">{{ ($tag = \App\Relay\MessageText::tag($event)) ? $tag.' · ' : '' }}seq {{ $event->seq }}</span>
                     </div>
                 @endforeach
             </x-ui.card>
@@ -50,6 +50,9 @@
                         <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[12.5px] text-faint">
                             @if ($item->holder)
                                 <span>holder <b class="font-medium text-muted">{{ $item->holder }}</b></span>
+                            @endif
+                            @if ($item->reviewers !== null)
+                                <span>reviewers <b class="font-medium text-muted">{{ count($item->places ?? []) }}/{{ $item->reviewers }}{{ $item->places ? ' '.implode(', ', $item->places) : '' }}</b></span>
                             @endif
                             @if ($item->addressed_to)
                                 <span>addressed to <b class="font-medium text-muted">{{ $item->addressed_to }}</b></span>

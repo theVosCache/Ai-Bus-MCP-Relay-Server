@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Actions\Buses\MoveBusToVersion2;
 use App\Models\Bus;
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use TheVosCache\McpSuite\Abms\Version;
 
@@ -115,4 +116,17 @@ it('makes a new bus on version 2, or on version 1 when asked', function () {
 
     expect(Bus::where('name', 'new')->sole()->standard)->toBe(Version::V2)
         ->and(Bus::where('name', 'older')->sole()->standard)->toBe(Version::V1);
+});
+
+it('does not undo the versions while a bus is on version 2: old clients would lose its messages', function () {
+    $migration = require database_path('migrations/2026_12_22_000001_add_the_standard_version_to_buses.php');
+    app(MoveBusToVersion2::class)->execute($this->bus);
+
+    expect(fn () => $migration->down())->toThrow(RuntimeException::class, 'team is on version 2 of the message standard')
+        ->and($this->bus->fresh()->standard)->toBe(Version::V2);
+
+    $this->bus->delete();
+    $migration->down();
+    expect(Schema::hasColumn('buses', 'standard'))->toBeFalse()->and(Schema::hasColumn('bus_items', 'places'))->toBeFalse();
+    $migration->up();
 });

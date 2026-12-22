@@ -15,7 +15,7 @@ beforeEach(function () {
 it('refuses version 2 of the standard: an aibus on version 1 cannot read it', function (string $text) {
     ($this->push)($text)
         ->assertUnprocessable()
-        ->assertJsonPath('code', 'not_standard')
+        ->assertJsonPath('code', 'wrong_version')
         ->assertJsonPath('problems', ['This bus is on ABMS V1; this message is written in ABMS V2.']);
 
     expect(BusEvent::count())->toBe(0);

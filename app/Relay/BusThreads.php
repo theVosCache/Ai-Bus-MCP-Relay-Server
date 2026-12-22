@@ -73,15 +73,15 @@ final class BusThreads
     }
 
     /**
-     * The reply that closed a thread: the last DONE, MERGED or CLOSED of a finished thread, or the last ANSWER or
-     * CHECK IN of an answered one. Null while the thread is still going.
+     * The reply that closed a thread: the last DONE, MERGED, CLOSED or CHECK IN of a finished thread, or the last ANSWER
+     * or CHECK IN of an answered one. Null while the thread is still going.
      *
      * @param  Collection<int, BusEvent>  $thread
      */
     public function closingMessage(BusItem $item, Collection $thread): ?BusEvent
     {
         $closingTypes = match (true) {
-            $item->finished_at !== null => [MessageType::Done, MessageType::Merged, MessageType::Closed],
+            $item->finished_at !== null => [MessageType::Done, MessageType::Merged, MessageType::Closed, MessageType::CheckIn],
             $item->state === ItemState::Answered->value => [MessageType::Answer, MessageType::CheckIn],
             default => [],
         };

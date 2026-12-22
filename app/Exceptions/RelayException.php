@@ -10,14 +10,15 @@ use RuntimeException;
 use TheVosCache\McpSuite\Abms\Version;
 
 /**
- * A request the relay refuses. Rendered as {"code", "message", "problems"} with the code's HTTP status.
+ * A request the relay refuses. Rendered as {"code", "message", "problems"} with the code's HTTP status, and with
+ * "standard", the version of the bus, when that is what it is about.
  */
 final class RelayException extends RuntimeException
 {
     /**
      * @param  list<string>  $problems
      */
-    public function __construct(public readonly ErrorCode $errorCode, string $message, public readonly array $problems = [])
+    public function __construct(public readonly ErrorCode $errorCode, string $message, public readonly array $problems = [], public readonly ?Version $standard = null)
     {
         parent::__construct($message);
     }
@@ -36,19 +37,35 @@ final class RelayException extends RuntimeException
      */
     public static function updateNeeded(Version $standard): self
     {
-        return new self(ErrorCode::UpdateNeeded, "This bus is on version {$standard->value} of the message standard, which this aibus cannot read. Update aibus to 0.6.0 or newer; nothing is lost.");
+        return new self(ErrorCode::UpdateNeeded, "This bus is on version {$standard->value} of the message standard, which this aibus cannot read. Update aibus to 0.6.0 or newer; nothing is lost.", standard: $standard);
+    }
+
+    /**
+     * For a message in another version than its bus. Its own code, because the message itself is fine: aibus can write it
+     * again in the version of the bus.
+     */
+    public static function wrongVersion(Version $standard, Version $written): self
+    {
+        $problem = "This bus is on ABMS V{$standard->value}; this message is written in ABMS V{$written->value}.";
+
+        return new self(ErrorCode::WrongVersion, 'Nothing was stored: '.$problem, [$problem], $standard);
     }
 
     public function render(): JsonResponse
     {
-        return self::response($this->errorCode, $this->getMessage(), $this->problems);
+        return self::response($this->errorCode, $this->getMessage(), $this->problems, $this->standard);
     }
 
     /**
      * @param  list<string>  $problems
      */
-    public static function response(ErrorCode $code, string $message, array $problems = []): JsonResponse
+    public static function response(ErrorCode $code, string $message, array $problems = [], ?Version $standard = null): JsonResponse
     {
-        return new JsonResponse(['code' => $code->value, 'message' => $message, 'problems' => $problems], $code->status());
+        return new JsonResponse([
+            'code' => $code->value,
+            'message' => $message,
+            'problems' => $problems,
+            ...($standard instanceof Version ? ['standard' => $standard->value] : []),
+        ], $code->status());
     }
 }

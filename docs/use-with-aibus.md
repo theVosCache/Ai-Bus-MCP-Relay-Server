@@ -17,9 +17,11 @@ syncing) is on aibus's page
 3. **Turn on two-factor or add a passkey** on the Security page. Without either you cannot make a token (not needed
    on a relay running locally).
 4. **Make a token** on the API tokens page and copy it; it is shown once.
-5. **Be a member of the bus.** An admin adds your handle to the bus on the admin Buses page. Your Dashboard lists the
+5. **Update aibus** when the bus is on version 2 of the message standard: it needs aibus 0.6.0 or newer. The bus page
+   says which version it is on.
+6. **Be a member of the bus.** An admin adds your handle to the bus on the admin Buses page. Your Dashboard lists the
    buses you are on.
-6. **Connect aibus** with the relay's address (`APP_URL`, such as `https://relay.example.com`), your token and the
+7. **Connect aibus** with the relay's address (`APP_URL`, such as `https://relay.example.com`), your token and the
    bus name: see [Share a bus through the relay](https://thevoscache.github.io/ai-bus-mcp/relay.html).
 
 ## Paste a connect line

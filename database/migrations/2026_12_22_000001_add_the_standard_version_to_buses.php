@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -24,8 +25,16 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Not while a bus is on version 2: without its version the relay would give its messages to an aibus that skips them.
+     */
     public function down(): void
     {
+        $moved = DB::table('buses')->where('standard', '>', 1)->orderBy('name')->pluck('name');
+        if ($moved->isNotEmpty()) {
+            throw new RuntimeException('This cannot be undone: '.$moved->implode(', ').($moved->count() === 1 ? ' is' : ' are').' on version 2 of the message standard.');
+        }
+
         Schema::table('bus_items', function (Blueprint $table): void {
             $table->dropColumn(['reviewers', 'places']);
         });

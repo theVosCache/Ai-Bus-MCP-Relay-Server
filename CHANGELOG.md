@@ -13,15 +13,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   a reviewer claims a place first; the relay hands out no more places than asked. The buses there are now stay on version 1.
   A new bus starts on version 2, unless you tick version 1.
 - **Moving a bus to version 2**, for admins: on the Buses page, or `relay:bus-standard <bus> 2`. Open threads go on, and it
-  cannot go back. Everyone on the bus needs aibus 0.6.0 or newer; an older aibus is told to update (HTTP 426) and loses no
-  messages.
+  cannot go back; a relay before 0.4.0 cannot be used anymore after that either. Everyone on the bus needs aibus 0.6.0 or
+  newer; an older aibus is told to update (HTTP 426) and loses no messages.
+- **The bus page** shows which version a bus is on, the reviewers of a PR (`1/2`, and who), and which messages are in ABMS V2.
 - **API v1:** `standard` in the answers of `GET /buses` and `GET /buses/{bus}/events`, and the header `Aibus-Standard`, which
-  says up to which version a client reads. On a version 1 bus nothing changes for a client without it.
+  says up to which version a client reads. A message in another version than its bus is refused with `wrong_version`.
+  On a version 1 bus nothing changes for a client without the header.
 
 ### Changed
 
 - **The message standard comes from the ABMS package** (`thevoscache/mcp-suite-abms`) instead of a copy in the relay. A second
   `CHECK IN` on a request that is already answered is refused now, as aibus does. Nothing else changes.
+
+### Fixed
+
+- The bus page no longer shows the whole text, with its signature, of a message without a body such as a CHECK IN REQUEST.
 
 ## [0.3.0] - 2026-12-15
 
