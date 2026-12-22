@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Relay;
 
 use App\Models\BusEvent;
-use App\Standard\V1\MessageFormat;
-use App\Standard\V1\MessageType;
+use TheVosCache\McpSuite\Abms\MessageFormat;
+use TheVosCache\McpSuite\Abms\MessageType;
 
 /**
  * What a person reads of a message on the website: the body, or the one-line summary when there is no body (a CLAIM,

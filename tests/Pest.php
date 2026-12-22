@@ -2,14 +2,14 @@
 
 use App\Models\Bus;
 use App\Models\User;
-use App\Standard\V1\AgentId;
-use App\Standard\V1\Message;
-use App\Standard\V1\MessageFormat;
-use App\Standard\V1\MessageId;
-use App\Standard\V1\MessageType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
+use TheVosCache\McpSuite\Abms\AgentId;
+use TheVosCache\McpSuite\Abms\Message;
+use TheVosCache\McpSuite\Abms\MessageFormat;
+use TheVosCache\McpSuite\Abms\MessageId;
+use TheVosCache\McpSuite\Abms\MessageType;
 
 /*
 |--------------------------------------------------------------------------
