@@ -33,3 +33,9 @@ it('refuses a version 2 reply in a version 1 thread', function () {
 
     expect(BusEvent::count())->toBe(1);
 });
+
+it('says so when a message is in a version nobody knows here yet', function () {
+    ($this->push)("🤖 JOINED - claude@matthijs\n\nABMS V3")
+        ->assertUnprocessable()
+        ->assertJsonPath('problems', ['This message is written in ABMS V3, a version that is not known here. A newer aibus can read it.']);
+});

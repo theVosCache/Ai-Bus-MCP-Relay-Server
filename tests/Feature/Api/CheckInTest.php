@@ -35,3 +35,19 @@ it('refuses a second CHECK IN on an answered request', function () {
 
     expect(BusEvent::count())->toBe(2);
 });
+
+it('goes on with a request that an earlier relay let be answered twice', function () {
+    ($this->push)($this->pieter, $this->checkIn)->assertCreated();
+    $second = $this->bus->events()->latest('seq')->first()->replicate()->fill(['seq' => 3, 'client_ref' => 'an-earlier-relay']);
+    $second->save();
+    $this->bus->refresh()->forceFill(['last_seq' => 3])->save();
+
+    ($this->push)($this->pieter, $this->checkIn)
+        ->assertUnprocessable()
+        ->assertJsonPath('problems', ['This CHECK IN REQUEST is already answered.']);
+    ($this->push)($this->matthijs, "🤖 CHECK IN REQUEST\nADDRESSED TO: codex@pieter\n\nSIGNED BY: Matthijs's Claude (claude@matthijs) - CK-H4J5K6")
+        ->assertConflict()
+        ->assertJsonPath('code', 'id_taken');
+
+    expect(BusEvent::count())->toBe(3);
+});

@@ -45,6 +45,10 @@ final readonly class RelayStore
         $parsed = $this->format->parse($incoming->text);
         $message = $parsed->message;
 
+        if ($parsed->compliance === Compliance::NotStandard && ! $parsed->version instanceof Version) {
+            throw RelayException::notStandard($parsed->problems);
+        }
+
         if ($parsed->compliance === Compliance::Person || $message === null) {
             throw RelayException::notStandard(['Only messages in the aibus standard (starting with 🤖) can be pushed.']);
         }
@@ -112,7 +116,8 @@ final readonly class RelayStore
         $thread = Thread::open($opening);
         foreach ($texts as $text) {
             $reply = $this->format->parse((string) $text)->message;
-            if ($reply !== null) {
+            // Relays up to 0.3.0 stored a second CHECK IN on an answered request; it changes nothing.
+            if ($reply !== null && $thread->problemsFor($reply) === []) {
                 $thread = $thread->with($reply);
             }
         }

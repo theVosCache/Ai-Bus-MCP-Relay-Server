@@ -2,15 +2,14 @@
 
 declare(strict_types=1);
 
-use TheVosCache\McpSuite\Abms\MessageFormat;
-
-it('takes the message standard from the package, without a copy of its own', function () {
-    $names = array_map(fn (string $path): string => basename($path), glob(dirname((string) (new ReflectionClass(MessageFormat::class))->getFileName()).'/{,V1/,V2/}*.php', GLOB_BRACE) ?: []);
-    expect($names)->toContain('MessageFormat.php', 'Thread.php', 'BusChecks.php');
+it('takes the message standard from the package, without reading or writing messages itself', function () {
+    $root = dirname(__DIR__, 2).'/app';
+    expect(is_dir($root.'/Standard'))->toBeFalse();
 
     $copies = [];
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2).'/app', FilesystemIterator::SKIP_DOTS)) as $file) {
-        if (in_array($file->getFilename(), $names, true)) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
+        // What every reader and writer of the standard has: the signature.
+        if (str_contains((string) file_get_contents($file->getPathname()), 'SIGNED BY: ')) {
             $copies[] = $file->getPathname();
         }
     }
