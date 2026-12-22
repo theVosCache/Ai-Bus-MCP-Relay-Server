@@ -21,6 +21,7 @@ final class BusResource extends JsonResource
         return [
             'name' => $this->name,
             'last_seq' => $this->last_seq,
+            'standard' => $this->standard->value,
         ];
     }
 }

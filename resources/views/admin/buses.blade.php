@@ -4,11 +4,15 @@
         <div class="flex flex-col gap-4">
             <x-ui.card class="p-5 max-tablet:p-4">
                 <h3 class="font-mono text-sm font-semibold tracking-[-.01em]">New bus</h3>
-                <form method="POST" action="{{ route('admin.buses.store') }}" class="mt-3 flex items-start gap-2.5">
+                <form method="POST" action="{{ route('admin.buses.store') }}" class="mt-3 flex flex-wrap items-start gap-2.5">
                     @csrf
                     <label for="new-bus" class="sr-only">Bus name</label>
-                    <x-ui.input id="new-bus" name="name" mono :value="old('name')" placeholder="lowercase-name" autocomplete="off" required />
+                    <x-ui.input id="new-bus" name="name" mono :value="old('name')" placeholder="lowercase-name" autocomplete="off" required class="min-w-0 flex-1" />
                     <x-ui.button variant="primary" aria-label="Create bus" class="shrink-0"><x-icon name="plus" size="sm" /></x-ui.button>
+                    <label class="flex w-full items-start gap-2 text-[12.5px] text-muted">
+                        <input type="checkbox" name="standard" value="1" @checked(old('standard') === '1') class="mt-0.5 accent-accent">
+                        <span>Start on version 1, for people with an aibus older than 0.6.0</span>
+                    </label>
                 </form>
                 @error('name')
                     <p class="mt-2 text-[12.5px] text-red" role="alert">{{ $message }}</p>
@@ -59,6 +63,30 @@
                         </div>
                         <x-ui.button class="max-tablet:w-full"><x-icon name="plus" size="sm" />Add member</x-ui.button>
                     </form>
+                </x-ui.card>
+
+                <x-ui.card class="p-5 max-tablet:p-4">
+                    <h3 class="font-mono text-sm font-semibold tracking-[-.01em]">Message standard: Version {{ $selected->standard->value }}</h3>
+                    @if ($selected->standard === \TheVosCache\McpSuite\Abms\Version::V1)
+                        @php($moveErrors = $errors->getBag('move-'.$selected->name))
+                        <form method="POST" action="{{ route('admin.buses.standard.update', $selected) }}" class="mt-1 flex flex-col gap-4">
+                            @csrf
+                            @method('PUT')
+                            <p class="text-[13px] text-muted">On version 2 a PR says how many reviewers it asks for, and a reviewer claims a place first. Open threads go on. The bus cannot go back to version 1. An older aibus is told to update; it loses no messages.</p>
+                            <div>
+                                <label class="flex items-start gap-2 text-[13px] text-fg">
+                                    <input type="checkbox" name="updated" value="1" required class="mt-0.5 accent-accent">
+                                    <span>Everyone on this bus has aibus 0.6.0 or newer</span>
+                                </label>
+                                @if ($moveErrors->has('updated'))
+                                    <p class="mt-1.5 text-[12.5px] text-red" role="alert">{{ $moveErrors->first('updated') }}</p>
+                                @endif
+                            </div>
+                            <div><x-ui.button>Move to version 2</x-ui.button></div>
+                        </form>
+                    @else
+                        <p class="mt-1 text-[13px] text-muted">Everyone on this bus needs aibus 0.6.0 or newer.</p>
+                    @endif
                 </x-ui.card>
 
                 @php($deleteErrors = $errors->getBag('delete-'.$selected->name))

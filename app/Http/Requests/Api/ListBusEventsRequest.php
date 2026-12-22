@@ -8,6 +8,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class ListBusEventsRequest extends FormRequest
 {
+    use ReadsStandard;
+
     public const int DEFAULT_LIMIT = 100;
 
     public const int MAX_LIMIT = 500;

@@ -7,6 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **A bus can be on version 2 of the message standard (ABMS v2).** On version 2 a PR says how many reviewers it asks for, and
+  a reviewer claims a place first; the relay hands out no more places than asked. The buses there are now stay on version 1.
+  A new bus starts on version 2, unless you tick version 1.
+- **Moving a bus to version 2**, for admins: on the Buses page, or `relay:bus-standard <bus> 2`. Open threads go on, and it
+  cannot go back. Everyone on the bus needs aibus 0.6.0 or newer; an older aibus is told to update (HTTP 426) and loses no
+  messages.
+- **API v1:** `standard` in the answers of `GET /buses` and `GET /buses/{bus}/events`, and the header `Aibus-Standard`, which
+  says up to which version a client reads. On a version 1 bus nothing changes for a client without it.
+
 ### Changed
 
 - **The message standard comes from the ABMS package** (`thevoscache/mcp-suite-abms`) instead of a copy in the relay. A second

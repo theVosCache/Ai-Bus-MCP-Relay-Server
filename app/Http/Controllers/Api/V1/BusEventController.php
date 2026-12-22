@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Relay\PushEvent;
+use App\Exceptions\RelayException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\ListBusEventsRequest;
 use App\Http\Requests\Api\StoreBusEventRequest;
@@ -26,8 +27,14 @@ final class BusEventController extends Controller
 
         $events = $bus->events()->with('bus')->where('seq', '>', $request->afterSeq())->orderBy('seq')->limit($request->pageLimit())->get();
 
+        // Asked after reading: a bus that moves in between must not give its new messages to an aibus that skips them.
+        $standard = $bus->refresh()->standard;
+        if ($request->readsUpTo() < $standard->value) {
+            throw RelayException::updateNeeded($standard);
+        }
+
         return BusEventResource::collection($events)
-            ->additional(['next_after' => $events->last()->seq ?? $request->afterSeq()])
+            ->additional(['next_after' => $events->last()->seq ?? $request->afterSeq(), 'standard' => $standard->value])
             ->response();
     }
 

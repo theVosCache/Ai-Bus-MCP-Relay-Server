@@ -15,6 +15,7 @@ enum ErrorCode: string
     case NotFound = 'not_found';
     case IdTaken = 'id_taken';
     case ClientRefReused = 'client_ref_reused';
+    case UpdateNeeded = 'update_needed';
     case RateLimited = 'rate_limited';
     case Unauthenticated = 'unauthenticated';
 
@@ -25,6 +26,7 @@ enum ErrorCode: string
             self::Refused => 403,
             self::NotFound => 404,
             self::IdTaken, self::ClientRefReused => 409,
+            self::UpdateNeeded => 426,
             self::RateLimited => 429,
             self::Unauthenticated => 401,
         };

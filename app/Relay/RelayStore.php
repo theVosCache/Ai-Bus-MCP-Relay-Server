@@ -9,11 +9,12 @@ use App\Data\PushedEvent;
 use App\Exceptions\RelayException;
 use App\Models\Bus;
 use App\Models\BusEvent;
+use App\Models\BusItem;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use TheVosCache\McpSuite\Abms\BusChecks;
 use TheVosCache\McpSuite\Abms\BusKind;
 use TheVosCache\McpSuite\Abms\Compliance;
-use TheVosCache\McpSuite\Abms\ItemState;
 use TheVosCache\McpSuite\Abms\Message;
 use TheVosCache\McpSuite\Abms\MessageFormat;
 use TheVosCache\McpSuite\Abms\MessageId;
@@ -58,10 +59,6 @@ final readonly class RelayStore
             throw new RelayException(ErrorCode::Refused, "This token belongs to {$incoming->user->handle}; it can only post messages written by {$incoming->user->handle}'s agents or by {$incoming->user->handle}.");
         }
 
-        if ($message->version !== Version::V1) {
-            throw RelayException::notStandard(["This bus is on ABMS V1; this message is written in ABMS V{$message->version->value}."]);
-        }
-
         if ($parsed->compliance === Compliance::NotStandard) {
             throw RelayException::notStandard($parsed->problems);
         }
@@ -69,13 +66,21 @@ final readonly class RelayStore
         return DB::transaction(function () use ($incoming, $message): PushedEvent {
             $bus = Bus::query()->whereKey($incoming->bus->id)->lockForUpdate()->firstOrFail();
 
+            if ($incoming->readsUpTo < $bus->standard->value) {
+                throw RelayException::updateNeeded($bus->standard);
+            }
+
             $earlier = $bus->events()->where('user_id', $incoming->user->id)->where('client_ref', $incoming->clientRef)->first();
             if ($earlier !== null) {
-                if ($earlier->text !== $this->format->render($message)) {
+                if (! $this->isSame($earlier, $message)) {
                     throw new RelayException(ErrorCode::ClientRefReused, "client_ref '{$incoming->clientRef}' was already used for another message.");
                 }
 
                 return new PushedEvent($earlier, false);
+            }
+
+            if ($message->version !== $bus->standard) {
+                throw RelayException::notStandard(["This bus is on ABMS V{$bus->standard->value}; this message is written in ABMS V{$message->version->value}."]);
             }
 
             $thread = $message->id !== null ? $this->thread($bus, $message->id) : null;
@@ -107,6 +112,9 @@ final readonly class RelayStore
         if ($texts->isEmpty()) {
             return null;
         }
+        if ($bus->standard !== Version::V1) {
+            return Thread::fromTexts(array_values($texts->map(strval(...))->all()), $bus->standard)->thread;
+        }
 
         $opening = $this->format->parse((string) $texts->shift())->message;
         if ($opening === null) {
@@ -123,6 +131,52 @@ final readonly class RelayStore
         }
 
         return $thread;
+    }
+
+    /**
+     * Brings the open items up to date after their bus moved to another version: the review places of a PR, and a CHECK IN
+     * REQUEST that was answered before.
+     */
+    public function refreshOpenItems(Bus $bus): void
+    {
+        $bus->items()->whereNull('finished_at')->eachById(function (BusItem $item) use ($bus): void {
+            $thread = $this->thread($bus, new MessageId($item->item_id));
+            if ($thread !== null) {
+                $item->update($this->stateOf($thread));
+            }
+        });
+    }
+
+    /**
+     * Whether a repeated push holds the message that is stored. An aibus writes a waiting message again when its bus moves
+     * to another version, so the stored one may be in the older version.
+     */
+    private function isSame(BusEvent $earlier, Message $message): bool
+    {
+        $stored = $this->format->parse($earlier->text)->version ?? $message->version;
+
+        return $earlier->text === $this->format->render($message)
+            || $earlier->text === $this->format->render($message->inVersion($stored));
+    }
+
+    /**
+     * What an item keeps of its thread, for the lists.
+     *
+     * @return array{state: string, holder: ?string, reviewers: ?int, places: ?list<string>, finished_at: ?Carbon}
+     */
+    private function stateOf(Thread $thread): array
+    {
+        // On version 1 an answered CHECK IN REQUEST stays with the open threads.
+        $finished = $thread->bus === Version::V1 ? $thread->state->isFinished() : $thread->isFinished();
+        $wanted = $thread->reviewersWanted();
+
+        return [
+            'state' => $thread->state->value,
+            'holder' => $thread->holder !== null ? (string) $thread->holder : null,
+            'reviewers' => $wanted,
+            'places' => $wanted !== null ? array_map(strval(...), $thread->reviewers) : null,
+            'finished_at' => $finished ? now() : null,
+        ];
     }
 
     private function append(Bus $bus, IncomingMessage $incoming, Message $message, ?Thread $thread, int $depth): BusEvent
@@ -151,7 +205,7 @@ final readonly class RelayStore
             $bus->items()->create([
                 'item_id' => $message->id->value,
                 'type' => $message->type->value,
-                'state' => ItemState::Open->value,
+                ...$this->stateOf(Thread::open($message, $bus->standard)),
                 'poster' => (string) $message->writer(),
                 'addressed_to' => $message->addressedTo !== null ? (string) $message->addressedTo : null,
                 'project' => $message->project,
@@ -163,13 +217,9 @@ final readonly class RelayStore
             return $event;
         }
 
-        $next = $thread->with($message);
-        $bus->items()->where('item_id', $message->id->value)->update([
-            'state' => $next->state->value,
-            'holder' => $next->holder !== null ? (string) $next->holder : null,
+        $bus->items()->where('item_id', $message->id->value)->sole()->update([
+            ...$this->stateOf($thread->with($message)),
             'last_seq' => $seq,
-            'finished_at' => $next->state->isFinished() ? now() : null,
-            'updated_at' => now(),
         ]);
 
         return $event;
