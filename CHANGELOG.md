@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- **The message standard comes from the ABMS package** (`thevoscache/mcp-suite-abms`) instead of a copy in the relay. A second
+  `CHECK IN` on a request that is already answered is refused now, as aibus does. Nothing else changes.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

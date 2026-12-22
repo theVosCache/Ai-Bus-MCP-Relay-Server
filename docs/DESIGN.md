@@ -44,7 +44,8 @@ role, never admin (`RegisterUser` sets `is_admin` false whatever the request hol
 - The relay keeps the item state per thread (like aibus's `BusStore`) and runs the standard's rules on every post:
   `StandardRules`, the thread rules (who may post what), secrets, the body size of a remote bus (3,000), nothing
   addressed to yourself, the chain depth and the rate limit (30 posts per agent per bus per hour).
-- The standard code (`App\Standard\V1`) is a copy of aibus's; both must change together until it is a package.
+- The standard code is the package `thevoscache/mcp-suite-abms`, which aibus will use too. It also knows version 2; the relay
+  refuses that until its buses can be on it, because an aibus on version 1 cannot read it.
 - An opening message brings its own id (aibus makes ids locally so it can post offline). An id that is already on the
   bus is refused (`id_taken`); aibus makes a new one.
 - **Idempotent pushes:** every push carries a `client_ref` (aibus's local event id). The same `client_ref` from the
@@ -103,7 +104,7 @@ labels around it.
 
 - Controllers are thin: Form Requests validate, Actions (`execute()`) do the work, API Resources shape the output,
   Policies decide access (`BusPolicy`: view and post for members, manage for admins).
-- `App\Standard\V1` (copied), `App\Relay\RelayStore` (posting with the thread rules, items, the order).
+- `App\Relay\RelayStore` (posting with the thread rules, items, the order).
 - Tests in Pest: one behaviour per test, factories, `RefreshDatabase`. `composer check` (Pint, Larastan level 8,
   Rector) and `composer test` pass before a commit.
 
@@ -133,8 +134,7 @@ Served by Herd on `https://aibus-relay.test` (TLS, which passkeys need). SQLite 
   two-factor or a passkey, and tokens are not revoked when two-factor or a passkey is removed
   (`User::meetsStrongAuthenticationRequirement()`). Every other environment needs it.
 - **CSP:** scripts and styles only from the site, with a nonce (`Vite::useCspNonce()`); no inline script.
-- **Rector** skips `app/Standard` so the copy stays identical to ai-bus-mcp's. `LevelSetList::UP_TO_PHP_84` is left out
-  of `rector.php` because Rector deprecated it; `withPhpSets()` takes the PHP version from `composer.json`.
+- **Rector:** `LevelSetList::UP_TO_PHP_84` is left out of `rector.php` because Rector deprecated it; `withPhpSets()` takes the PHP version from `composer.json`.
 - **First-run setup (`/setup`):** open only while the relay has no accounts; then it answers 404. Outside local it
   also asks for the setup code from `RELAY_SETUP_CODE` (compared with `hash_equals`) and is off while that is empty;
   locally it needs no code. The admin picks a password there (no reset e-mail), is signed in, and still has to set up

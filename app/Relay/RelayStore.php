@@ -9,17 +9,18 @@ use App\Data\PushedEvent;
 use App\Exceptions\RelayException;
 use App\Models\Bus;
 use App\Models\BusEvent;
-use App\Standard\V1\BusChecks;
-use App\Standard\V1\BusKind;
-use App\Standard\V1\Compliance;
-use App\Standard\V1\ItemState;
-use App\Standard\V1\Message;
-use App\Standard\V1\MessageFormat;
-use App\Standard\V1\MessageId;
-use App\Standard\V1\MessageType;
-use App\Standard\V1\RefKind;
-use App\Standard\V1\Thread;
 use Illuminate\Support\Facades\DB;
+use TheVosCache\McpSuite\Abms\BusChecks;
+use TheVosCache\McpSuite\Abms\BusKind;
+use TheVosCache\McpSuite\Abms\Compliance;
+use TheVosCache\McpSuite\Abms\ItemState;
+use TheVosCache\McpSuite\Abms\Message;
+use TheVosCache\McpSuite\Abms\MessageFormat;
+use TheVosCache\McpSuite\Abms\MessageId;
+use TheVosCache\McpSuite\Abms\MessageType;
+use TheVosCache\McpSuite\Abms\RefKind;
+use TheVosCache\McpSuite\Abms\Thread;
+use TheVosCache\McpSuite\Abms\Version;
 
 /**
  * The events of the relay's buses, in one order per bus. A push is checked like aibus checks a post (the standard,
@@ -44,6 +45,10 @@ final readonly class RelayStore
         $parsed = $this->format->parse($incoming->text);
         $message = $parsed->message;
 
+        if ($parsed->compliance === Compliance::NotStandard && ! $parsed->version instanceof Version) {
+            throw RelayException::notStandard($parsed->problems);
+        }
+
         if ($parsed->compliance === Compliance::Person || $message === null) {
             throw RelayException::notStandard(['Only messages in the aibus standard (starting with 🤖) can be pushed.']);
         }
@@ -51,6 +56,10 @@ final readonly class RelayStore
         $writer = $message->writer();
         if ($writer === null || $writer->user !== $incoming->user->handle) {
             throw new RelayException(ErrorCode::Refused, "This token belongs to {$incoming->user->handle}; it can only post messages written by {$incoming->user->handle}'s agents or by {$incoming->user->handle}.");
+        }
+
+        if ($message->version !== Version::V1) {
+            throw RelayException::notStandard(["This bus is on ABMS V1; this message is written in ABMS V{$message->version->value}."]);
         }
 
         if ($parsed->compliance === Compliance::NotStandard) {
@@ -107,7 +116,8 @@ final readonly class RelayStore
         $thread = Thread::open($opening);
         foreach ($texts as $text) {
             $reply = $this->format->parse((string) $text)->message;
-            if ($reply !== null) {
+            // Relays up to 0.3.0 stored a second CHECK IN on an answered request; it changes nothing.
+            if ($reply !== null && $thread->problemsFor($reply) === []) {
                 $thread = $thread->with($reply);
             }
         }

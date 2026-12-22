@@ -57,8 +57,9 @@ composer check
 commit. `/styleguide` (not in production) shows the design tokens and components. `docs/DESIGN.md` has the design
 and the decisions made while building; it is not part of the docs site.
 
-`app/Standard/V1` is a copy of the standard code in aibus. Keep both identical until it becomes a package; Rector
-skips it for that reason.
+The message standard comes from the package
+[`thevoscache/mcp-suite-abms`](https://github.com/theVosCache/mcp-suite-package-abms). A test fails when a copy of it is added
+to `app/`.
 
 A release is a tag on `master`: it publishes the Docker image to this repository's container registry for amd64 and
 arm64.

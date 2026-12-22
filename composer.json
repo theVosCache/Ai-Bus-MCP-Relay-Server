@@ -16,7 +16,8 @@
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
-        "livewire/livewire": "^4.4"
+        "livewire/livewire": "^4.4",
+        "thevoscache/mcp-suite-abms": "^0.2"
     },
     "require-dev": {
         "driftingly/rector-laravel": "^2.7",
@@ -104,5 +105,10 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": [{
+        "name": "abms",
+        "type": "vcs",
+        "url": "https://github.com/theVosCache/mcp-suite-package-abms.git"
+    }]
 }
