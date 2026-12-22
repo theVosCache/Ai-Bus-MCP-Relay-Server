@@ -19,6 +19,8 @@ use Illuminate\Support\Carbon;
  * @property string $poster
  * @property ?string $addressed_to
  * @property ?string $holder
+ * @property ?int $reviewers how many reviewers a PR asks for, on version 2
+ * @property ?list<string> $places who holds a review place
  * @property ?string $project
  * @property string $tldr
  * @property int $depth
@@ -42,6 +44,6 @@ class BusItem extends Model
      */
     protected function casts(): array
     {
-        return ['depth' => 'integer', 'last_seq' => 'integer', 'finished_at' => 'datetime'];
+        return ['reviewers' => 'integer', 'places' => 'array', 'depth' => 'integer', 'last_seq' => 'integer', 'finished_at' => 'datetime'];
     }
 }

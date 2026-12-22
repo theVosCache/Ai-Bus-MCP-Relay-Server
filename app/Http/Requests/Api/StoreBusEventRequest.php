@@ -11,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class StoreBusEventRequest extends FormRequest
 {
+    use ReadsStandard;
+
     /**
      * @return array<string, list<string>>
      */
@@ -24,6 +26,6 @@ final class StoreBusEventRequest extends FormRequest
 
     public function toData(Bus $bus, User $user): IncomingMessage
     {
-        return new IncomingMessage($bus, $user, $this->string('text')->toString(), $this->string('client_ref')->toString());
+        return new IncomingMessage($bus, $user, $this->string('text')->toString(), $this->string('client_ref')->toString(), $this->readsUpTo());
     }
 }

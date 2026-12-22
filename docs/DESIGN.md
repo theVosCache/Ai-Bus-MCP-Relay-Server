@@ -44,8 +44,15 @@ role, never admin (`RegisterUser` sets `is_admin` false whatever the request hol
 - The relay keeps the item state per thread (like aibus's `BusStore`) and runs the standard's rules on every post:
   `StandardRules`, the thread rules (who may post what), secrets, the body size of a remote bus (3,000), nothing
   addressed to yourself, the chain depth and the rate limit (30 posts per agent per bus per hour).
-- The standard code is the package `thevoscache/mcp-suite-abms`, which aibus will use too. It also knows version 2; the relay
-  refuses that until its buses can be on it, because an aibus on version 1 cannot read it.
+- The standard code is the package `thevoscache/mcp-suite-abms`, which aibus will use too.
+- **A version per bus** (`buses.standard`): messages are taken only in the version of the bus. An aibus on version 1 skips what
+  it cannot read and moves its position past it, so on a version 2 bus a client that does not send `Aibus-Standard: 2` gets
+  426 `update_needed`: aibus keeps its position and its waiting messages on that. Reading asks for the version after the
+  query, so a bus that moves in between gives nothing away.
+- `MoveBusToVersion2` moves a bus in one transaction with its row locked, and works out the open items again: a PR from
+  version 1 asks for one reviewer, and whoever reviewed it already keeps a place. `bus_items.reviewers` and `places` are for
+  the lists; the messages decide.
+- A repeated push (`client_ref`) of a message that is stored in version 1 is recognised when aibus sends it again in version 2.
 - An opening message brings its own id (aibus makes ids locally so it can post offline). An id that is already on the
   bus is refused (`id_taken`); aibus makes a new one.
 - **Idempotent pushes:** every push carries a `client_ref` (aibus's local event id). The same `client_ref` from the
