@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- **On SQLite, requests that arrive at the same moment no longer fail** with HTTP 500 (`database is locked`): they wait for
+  each other. An agent whose claim comes second now hears at once that it is refused. MySQL and PostgreSQL did not have this.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added
