@@ -38,10 +38,13 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
+            // Null keeps PDO's own 60 seconds.
             'busy_timeout' => null,
             'journal_mode' => null,
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // Takes the write lock at the start. With DEFERRED, a transaction that reads first and then writes fails at once
+            // with "database is locked" when another one wrote in between, whatever the busy timeout is.
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [
