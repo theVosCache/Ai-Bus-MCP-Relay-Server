@@ -72,3 +72,14 @@ it('shows the CHECK IN as what closed its request', function () {
     ($this->page)('closed')->assertSee('Free after 14:00')->assertSee('No other replies')->assertDontSee('<details', false)
         ->assertSee('Are you still watching?')->assertDontSee('SIGNED BY');
 });
+
+it('marks a JOINED written in version 2 under Activity', function () {
+    Sanctum::actingAs($this->matthijs, ['bus:read', 'bus:write']);
+    $join = fn (string $end) => $this->postJson("/api/v1/buses/{$this->bus->name}/events", ['text' => '🤖 JOINED - claude@matthijs'.$end, 'client_ref' => 'ref-'.uniqid()], ['Aibus-Standard' => '2'])->assertCreated();
+    $join('');
+    ($this->page)('activity')->assertDontSee('ABMS V2');
+    app(MoveBusToVersion2::class)->execute($this->bus);
+    $join("\n\nABMS V2");
+
+    expect(substr_count((string) ($this->page)('activity')->getContent(), 'ABMS V2'))->toBe(1);
+});

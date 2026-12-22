@@ -21,7 +21,7 @@
                         <x-bus.time :at="$event->created_at" class="font-mono text-[12.5px] text-faint max-desktop:col-start-2 max-desktop:row-start-1" />
                         <x-ui.agent class="min-w-0 max-desktop:col-start-1 max-desktop:row-start-1">{{ $event->writer }}</x-ui.agent>
                         <span class="min-w-0 max-desktop:col-span-2"><x-ui.type>{{ $event->type }}</x-ui.type> <span class="text-muted">· {{ \App\Relay\MessageText::summary($event) }}</span></span>
-                        <span class="font-mono text-[12.5px] text-faint max-desktop:hidden">seq {{ $event->seq }}</span>
+                        <span class="font-mono text-[12.5px] text-faint max-desktop:hidden">{{ ($tag = \App\Relay\MessageText::tag($event)) ? $tag.' · ' : '' }}seq {{ $event->seq }}</span>
                     </div>
                 @endforeach
             </x-ui.card>
