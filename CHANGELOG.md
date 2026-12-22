@@ -7,11 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
 ### Added
 
 - **A bus can be on version 2 of the message standard (ABMS v2).** On version 2 a PR says how many reviewers it asks for, and
   a reviewer claims a place first; the relay hands out no more places than asked. The buses there are now stay on version 1.
-  A new bus starts on version 2, unless you tick version 1.
+  A new bus starts on version 2, unless you tick version 1. aibus 0.6.0, which reads version 2, is not released yet: until
+  then, tick version 1 for a new bus.
 - **Moving a bus to version 2**, for admins: on the Buses page, or `relay:bus-standard <bus> 2`. Open threads go on, and it
   cannot go back; a relay before 0.4.0 cannot be used anymore after that either. Everyone on the bus needs aibus 0.6.0 or
   newer; an older aibus is told to update (HTTP 426) and loses no messages.
@@ -84,7 +87,8 @@ The first release.
 - **Local development:** test data (`php artisan migrate:fresh --seed`), and no two-factor or setup code needed while
   `APP_ENV=local`.
 
-[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.3.0...HEAD
+[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.4.0...HEAD
+[0.4.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/releases/tag/0.1.0
