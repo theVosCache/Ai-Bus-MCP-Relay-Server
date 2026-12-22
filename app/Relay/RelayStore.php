@@ -80,7 +80,7 @@ final readonly class RelayStore
             }
 
             if ($message->version !== $bus->standard) {
-                throw RelayException::notStandard(["This bus is on ABMS V{$bus->standard->value}; this message is written in ABMS V{$message->version->value}."]);
+                throw RelayException::wrongVersion($bus->standard, $message->version);
             }
 
             $thread = $message->id !== null ? $this->thread($bus, $message->id) : null;

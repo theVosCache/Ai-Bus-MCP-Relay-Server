@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\Bus;
 use App\Models\BusEvent;
 use App\Models\User;
+use Illuminate\Support\Facades\Exceptions;
 use Laravel\Sanctum\Sanctum;
 use TheVosCache\McpSuite\Abms\AgentId;
 use TheVosCache\McpSuite\Abms\Message;
@@ -157,4 +158,22 @@ it('refuses a body that would be read as an addressee', function () {
 
     ($this->push)(v2Text('TASK', 'claude@matthijs', 'TK-A1B2C3', body: "REFS:\n- not a ref"))
         ->assertUnprocessable()->assertJsonPath('code', 'not_standard');
+});
+
+it('tells a push in the wrong version apart from a message that breaks the standard, so aibus can write it again', function () {
+    ($this->push)(v2Text('TASK', 'claude@matthijs', 'TK-A1B2C3'))->assertUnprocessable()->assertJsonPath('code', 'wrong_version')->assertJsonPath('standard', 1);
+
+    ($this->onVersion2)();
+
+    ($this->push)(standardText('TASK', 'claude@matthijs', 'TK-A1B2C3', body: 'Do it.'))->assertUnprocessable()->assertJsonPath('code', 'wrong_version')->assertJsonPath('standard', 2);
+    ($this->push)(v2Text('TASK', 'claude@matthijs', 'TK-A1B2C3', body: ''))->assertUnprocessable()->assertJsonPath('code', 'not_standard')->assertJsonMissingPath('standard');
+});
+
+it('does not fill the log with an old aibus that keeps asking', function () {
+    ($this->onVersion2)();
+    Exceptions::fake();
+
+    ($this->pull)(null)->assertStatus(426);
+
+    Exceptions::assertNothingReported();
 });

@@ -51,6 +51,9 @@
                             @if ($item->holder)
                                 <span>holder <b class="font-medium text-muted">{{ $item->holder }}</b></span>
                             @endif
+                            @if ($item->reviewers !== null)
+                                <span>reviewers <b class="font-medium text-muted">{{ count($item->places ?? []) }}/{{ $item->reviewers }}{{ $item->places ? ' '.implode(', ', $item->places) : '' }}</b></span>
+                            @endif
                             @if ($item->addressed_to)
                                 <span>addressed to <b class="font-medium text-muted">{{ $item->addressed_to }}</b></span>
                             @endif

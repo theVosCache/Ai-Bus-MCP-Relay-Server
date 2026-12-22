@@ -11,6 +11,7 @@ enum ErrorCode: string
 {
     case Invalid = 'invalid';
     case NotStandard = 'not_standard';
+    case WrongVersion = 'wrong_version';
     case Refused = 'refused';
     case NotFound = 'not_found';
     case IdTaken = 'id_taken';
@@ -22,7 +23,7 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::Invalid, self::NotStandard => 422,
+            self::Invalid, self::NotStandard, self::WrongVersion => 422,
             self::Refused => 403,
             self::NotFound => 404,
             self::IdTaken, self::ClientRefReused => 409,

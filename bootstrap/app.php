@@ -45,6 +45,9 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
+        // An aibus that needs an update asks again every few seconds: nothing to look into.
+        $exceptions->dontReportWhen(fn (Throwable $exception): bool => $exception instanceof RelayException && $exception->errorCode === ErrorCode::UpdateNeeded);
+
         // The API answers every error as {"code", "message", "problems"}, with the same codes as the aibus API.
         $api = fn (Request $request): bool => $request->is('api/*');
         $exceptions->render(fn (AuthenticationException $exception, Request $request) => $api($request)

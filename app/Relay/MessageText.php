@@ -23,12 +23,20 @@ final class MessageText
             return $event->text;
         }
 
-        return trim($message->body) !== '' ? trim($message->body) : ($message->tldr ?? $event->text);
+        return trim($message->body) !== '' ? trim($message->body) : self::summary($event);
     }
 
     /**
-     * The one-line summary of a message (the part after the type and project on line 1); for a JOINED, LEFT or
-     * CHECK IN without a note, what happened.
+     * The version tag of a message, such as ABMS V2; null for version 1, which has none.
+     */
+    public static function tag(BusEvent $event): ?string
+    {
+        return (new MessageFormat)->parse($event->text)->version?->tag();
+    }
+
+    /**
+     * The one-line summary of a message (the part after the type and project on line 1); for a JOINED, LEFT,
+     * CHECK IN or CHECK IN REQUEST without a note, what it says.
      */
     public static function summary(BusEvent $event): string
     {
@@ -42,6 +50,7 @@ final class MessageText
                 MessageType::Joined => 'joined the bus',
                 MessageType::Left => 'left the bus',
                 MessageType::CheckIn => 'checked in',
+                MessageType::CheckInRequest => 'Are you still watching?',
                 default => $message->type->value,
             };
         }

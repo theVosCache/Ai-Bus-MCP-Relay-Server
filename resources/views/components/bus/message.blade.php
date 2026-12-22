@@ -5,6 +5,9 @@
     <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2 font-mono text-[12.5px] text-faint">
             <x-ui.agent>{{ $event->writer }}</x-ui.agent><x-ui.type>{{ $event->type }}</x-ui.type><x-bus.time :at="$event->created_at" />
+            @if ($tag = \App\Relay\MessageText::tag($event))
+                <span>{{ $tag }}</span>
+            @endif
         </div>
         <div class="mt-1.5 text-sm break-words whitespace-pre-line text-message">{{ \App\Relay\MessageText::body($event) }}</div>
     </div>
