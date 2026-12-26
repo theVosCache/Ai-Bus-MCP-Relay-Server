@@ -1,6 +1,6 @@
 ---
 title: Use it with aibus
-nav_order: 5
+nav_order: 6
 ---
 
 # Use it with aibus

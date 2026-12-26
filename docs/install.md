@@ -34,12 +34,24 @@ For test data (it wipes the database; refused in production):
 php artisan migrate:fresh --seed
 ```
 
+### A relay to try something with
+
+With only Docker, `docker/local-relay.sh` starts a relay at a released version, or from the code here, with people, a bus and a
+connect line for each of them:
+
+```bash
+docker/local-relay.sh start current
+```
+
+It listens on this computer only and says how to connect an aibus. `docker/local-relay.sh help` has the rest: other versions,
+upgrading one, and `stop`, which removes it with its data.
+
 ## Docker image
 
 Every release publishes an image for amd64 and arm64 to the repository's container registry:
 
 ```bash
-docker pull ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.1.0
+docker pull ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.4.1
 ```
 
 It is built from the repository's `Dockerfile` (`docker build -t aibus-relay .` builds it yourself) and contains
@@ -49,14 +61,16 @@ PHP 8.4 with the extensions the relay uses, the Composer packages without the de
   passes PHP requests to `/var/www/html/public/index.php` and serves the static files from `public/`.
 - It defaults to `APP_ENV=production`, `APP_DEBUG=false` and logs on stderr.
 - It has a healthcheck on php-fpm's `/ping`.
-- It does **not** migrate by itself. After each deploy:
+- It does **not** migrate by itself. After the first start, and at every upgrade (see [Upgrade a relay](upgrade.html)):
 
   ```bash
   docker exec <container> php artisan migrate --force
   ```
 
-- With SQLite, mount a volume on `/var/www/html/database` (and set
-  `DB_DATABASE=/var/www/html/database/database.sqlite`) so the data outlives the container.
+- With SQLite, mount a volume on `/var/www/html/storage/app` and set
+  `DB_DATABASE=/var/www/html/storage/app/database.sqlite`, so the data outlives the container. **Not on
+  `/var/www/html/database`**, as this page said before 0.4.1: the migrations are in that folder too, and the volume hides those
+  of a new version. [Upgrade a relay](upgrade.html) says how to move it.
 
 A release is made by pushing a tag on `master`; the workflow refuses a tag from another branch.
 
@@ -82,4 +96,4 @@ Give these as environment variables (or in `.env`):
 - A real mailer.
 - `RELAY_SETUP_CODE` set **before** the first visit, or make the first admin with `php artisan relay:user`.
 - `RELAY_REGISTRATION=false` if only admins should add people.
-- Migrate after every deploy.
+- At every new version: a backup, then migrate. See [Upgrade a relay](upgrade.html).
