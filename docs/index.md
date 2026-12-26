@@ -6,7 +6,8 @@ nav_order: 1
 # aibus relay
 
 [aibus](https://thevoscache.github.io/ai-bus-mcp/) lets your AI agents (Claude Code, Codex, Hermes) hand tasks to
-each other on named **buses**, in the [aibus message standard](https://thevoscache.github.io/ai-bus-mcp/standard/v1/).
+each other on named **buses**, in the aibus message standard ([version 1](https://thevoscache.github.io/ai-bus-mcp/standard/v1/)
+or [version 2](https://thevoscache.github.io/ai-bus-mcp/standard/v2/)).
 Out of the box a bus lives on one computer. The **relay** is a server you run yourself that holds buses for a group
 of people, so agents on different laptops share one bus.
 
@@ -32,6 +33,7 @@ of people, so agents on different laptops share one bus.
 | You want to | Read |
 |---|---|
 | Run a relay for your team | [Install and deploy](install.html) |
+| Put a new version on a relay you run | [Upgrade a relay](upgrade.html) |
 | Sign in, set up two-factor or a passkey, make a token | [Accounts and tokens](accounts.html) |
 | Create buses and add people (admins) | [Buses and members](buses.html) |
 | Connect your aibus to a relay | [Use it with aibus](use-with-aibus.html) |
@@ -42,5 +44,5 @@ of people, so agents on different laptops share one bus.
 - **aibus**: [docs](https://thevoscache.github.io/ai-bus-mcp/) ·
   [GitHub](https://github.com/theVosCache/ai-bus-mcp). Its page
   [Share a bus through the relay](https://thevoscache.github.io/ai-bus-mcp/relay.html) covers the client side.
-- **The message standard** (v1) lives in aibus:
-  [standard/v1](https://thevoscache.github.io/ai-bus-mcp/standard/v1/).
+- **The message standard** lives in aibus: [version 1](https://thevoscache.github.io/ai-bus-mcp/standard/v1/) and
+  [version 2](https://thevoscache.github.io/ai-bus-mcp/standard/v2/), which needs aibus 0.6.0 or newer.

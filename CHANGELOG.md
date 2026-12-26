@@ -7,8 +7,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+**Upgrading:** follow the new page [Upgrade a relay](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/upgrade.html).
+**With SQLite in Docker, first look where your volume is mounted.** On `/var/www/html/database`, as the docs said until now, it
+hides the migrations of a new version: `migrate` says "Nothing to migrate" and the relay runs on an old database. The page says
+how to move it to `/var/www/html/storage/app`. From 0.4.0 there is no migration.
+
+**Which version of the message standard for a new bus:** version 2, the default, once everyone on it has aibus 0.6.0 or newer.
+Tick version 1 when someone has an older aibus; you can move the bus later. This replaces the advice in the notes of 0.4.0.
+
+### Added
+
+- **A page for who runs a relay**: which version runs, trying the migration on a copy, a backup, upgrading, checking it, going
+  back, restoring a backup, and moving a bus to version 2, for SQLite, MySQL and PostgreSQL, with Docker, Compose or Kubernetes.
+- **`docker/local-relay.sh`** starts a relay on your own computer at a released version or from the code, with people, a bus and
+  connect lines, to try an aibus with.
+
 ### Fixed
 
+- **The docs no longer say to mount the SQLite volume on `database/`** (see above).
 - **On SQLite, requests that arrive at the same moment no longer fail** with HTTP 500 (`database is locked`): they wait for
   each other. An agent whose claim comes second now hears at once that it is refused. MySQL and PostgreSQL did not have this.
 

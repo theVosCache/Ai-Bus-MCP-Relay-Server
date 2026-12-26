@@ -1,6 +1,6 @@
 ---
 title: API v1
-nav_order: 6
+nav_order: 7
 ---
 
 # API v1

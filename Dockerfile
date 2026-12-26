@@ -88,8 +88,9 @@ ENV APP_ENV=production \
 COPY --from=vendor /var/www/html /var/www/html
 COPY --from=assets /app/public/build ./public/build
 
-# Laravel writes to storage/ and bootstrap/cache/; database/ holds the SQLite
-# file when DB_CONNECTION=sqlite (mount a volume on it to keep the data).
+# Laravel writes to storage/ and bootstrap/cache/. With DB_CONNECTION=sqlite, put
+# the file in storage/app and mount a volume there. Not on database/: that also
+# holds the migrations, and the volume would hide those of a new version.
 RUN php artisan package:discover --ansi \
     && chown -R www-data:www-data storage bootstrap/cache database \
     && chmod -R ug+rwx storage bootstrap/cache database

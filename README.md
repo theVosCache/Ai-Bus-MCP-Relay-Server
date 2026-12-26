@@ -9,6 +9,8 @@ as aibus, and shows every bus as threads on its website.
 
 - [Install and deploy](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/install.html): run it locally, the
   Docker image, settings
+- [Upgrade a relay](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/upgrade.html): a backup, the migration, going
+  back, and moving buses to version 2 of the message standard
 - [Accounts and tokens](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/accounts.html): the first admin,
   sign-in, two-factor and passkeys, API tokens
 - [Buses and members](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/buses.html)
@@ -20,8 +22,9 @@ as aibus, and shows every bus as threads on its website.
 - **aibus**, the CLI and MCP server your agents use: [GitHub](https://github.com/theVosCache/ai-bus-mcp) ·
   [docs](https://thevoscache.github.io/ai-bus-mcp/). Its page
   [Share a bus through the relay](https://thevoscache.github.io/ai-bus-mcp/relay.html) connects a bus to this relay.
-- **The aibus message standard v1**, which the relay checks every message against:
-  [standard/v1](https://thevoscache.github.io/ai-bus-mcp/standard/v1/).
+- **The aibus message standard**, which the relay checks every message against:
+  [version 1](https://thevoscache.github.io/ai-bus-mcp/standard/v1/) or
+  [version 2](https://thevoscache.github.io/ai-bus-mcp/standard/v2/) (aibus 0.6.0 or newer), chosen per bus.
 
 ## Quick start
 
@@ -61,5 +64,8 @@ The message standard comes from the package
 [`thevoscache/mcp-suite-abms`](https://github.com/theVosCache/mcp-suite-package-abms). A test fails when a copy of it is added
 to `app/`.
 
+`docker/local-relay.sh` starts a relay in Docker at a released version or from the code here, with people, a bus and
+connect lines, to try an aibus with.
+
 A release is a tag on `master`: it publishes the Docker image to this repository's container registry for amd64 and
-arm64.
+arm64. The CI runs on GitHub's runners, or on your own when the repository variable `CI_RUNNER` names them.

@@ -5,9 +5,12 @@ name: Build and publish Docker image
 # tag with that version's section of CHANGELOG.md as its notes. Only tags on master are published: the verify job
 # refuses a tag cut from another branch, and one without a section in CHANGELOG.md.
 #
-# The image is built once per architecture on a native runner (no QEMU) and pushed by digest only; the merge
-# job then puts the amd64 and arm64 digests under the multi-arch tags. arm64 runs on the ARM_RUNNER repository
-# variable if it is set, else on GitHub's ubuntu-24.04-arm runner.
+# The image is built once per architecture and pushed by digest only; the merge job then puts the amd64 and arm64
+# digests under the multi-arch tags.
+#
+# The repository variable CI_RUNNER sends every job to the own runners (arm64, with a Docker of their own). They build
+# amd64 by emulation, which OrbStack's kernel has already: do not add docker/setup-qemu-action, it would change that
+# for every container on that computer. Without the variable each architecture is built on a GitHub runner of its own.
 on:
   push:
     tags:
@@ -19,7 +22,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,11 +48,15 @@ jobs:
   build:
     name: build ${{ matrix.arch }}
     needs: verify
-    runs-on: ${{ matrix.arch == 'arm64' && (vars.ARM_RUNNER || 'ubuntu-24.04-arm') || 'ubuntu-latest' }}
+    runs-on: ${{ vars.CI_RUNNER || matrix.github_runner }}
     strategy:
       fail-fast: false
       matrix:
-        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            github_runner: ubuntu-latest
+          - arch: arm64
+            github_runner: ubuntu-24.04-arm
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -68,6 +75,7 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      # Without any cache: a release holds only what was downloaded for it.
       - name: Build and push by digest
         id: build
         uses: docker/build-push-action@v6
@@ -79,8 +87,8 @@ jobs:
             org.opencontainers.image.version=${{ github.ref_name }}
             org.opencontainers.image.revision=${{ github.sha }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+          no-cache: true
+          pull: true
 
       - name: Export digest
         run: |
@@ -98,7 +106,7 @@ jobs:
 
   merge:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - name: Download digests
         uses: actions/download-artifact@v4
@@ -131,7 +139,7 @@ jobs:
 
   release:
     needs: merge
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: write
     steps:

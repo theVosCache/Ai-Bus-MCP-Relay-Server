@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    # The repository variable CI_RUNNER sends the jobs to the own runners; without it GitHub's are used.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -41,7 +42,7 @@ jobs:
         run: ./vendor/bin/pest
 
   image:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     name: Docker image
     steps:
       - uses: actions/checkout@v5
