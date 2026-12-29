@@ -75,3 +75,13 @@ it('turns two-factor on only after a first valid code', function () {
     expect($user->fresh()->two_factor_confirmed_at)->not->toBeNull()
         ->and($user->fresh()->hasStrongAuthentication())->toBeTrue();
 });
+
+it('shows the setup key below the QR code, only until two-factor is confirmed', function () {
+    $secret = 'KRSXG5CTMVRXEZLU';
+    $user = User::factory()->create(['two_factor_secret' => encrypt($secret)]);
+
+    $this->actingAs($user)->get('/settings/security')->assertOk()->assertSeeInOrder(['Scan this QR code', '<svg', $secret], false);
+
+    $user->forceFill(['two_factor_confirmed_at' => now()])->save();
+    $this->get('/settings/security')->assertOk()->assertDontSee($secret);
+});

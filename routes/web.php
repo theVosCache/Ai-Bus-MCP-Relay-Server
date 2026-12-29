@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\BusController;
 use App\Http\Controllers\Admin\BusMemberController;
 use App\Http\Controllers\Admin\BusStandardController;
+use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RegisterController;
@@ -51,6 +52,7 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware(['can:admin', 'strong-auth'])->prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::put('/users/{user}/admin', [UserAdminController::class, 'update'])->whereNumber('user')->name('users.admin.update');
         Route::get('/buses', [BusController::class, 'index'])->name('buses.index');
         Route::post('/buses', [BusController::class, 'store'])->name('buses.store');
         Route::put('/buses/{bus}/standard', [BusStandardController::class, 'update'])->name('buses.standard.update');

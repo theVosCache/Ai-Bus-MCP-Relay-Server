@@ -45,6 +45,51 @@ it('refuses a bad or taken handle', function (string $handle) {
         ->assertSessionHasErrors('handle');
 })->with(['Pieter', '9lives', 'admin']);
 
+it('makes a person an admin, who then gets in', function () {
+    $admin = User::factory()->admin()->withTwoFactor()->create();
+    $pieter = User::factory()->withTwoFactor()->create(['name' => 'Pieter']);
+    $sanne = User::factory()->create();
+
+    $this->actingAs($admin)->put("/admin/users/{$pieter->id}/admin")
+        ->assertRedirect('/admin/users')
+        ->assertSessionHas('status', 'Pieter is an admin now.');
+
+    expect($pieter->fresh()->is_admin)->toBeTrue()
+        ->and($sanne->fresh()->is_admin)->toBeFalse();
+    $this->actingAs($pieter->fresh())->get('/admin/users')->assertOk();
+});
+
+it('offers to make someone an admin only for people who are not', function () {
+    $admin = User::factory()->admin()->withTwoFactor()->create();
+    $pieter = User::factory()->create();
+
+    $this->actingAs($admin)->get('/admin/users')
+        ->assertOk()
+        ->assertSeeInOrder(["data-dialog-open=\"make-admin-{$pieter->id}\"", "id=\"make-admin-{$pieter->id}\"", "/admin/users/{$pieter->id}/admin", 'name="_method" value="PUT"'], false)
+        ->assertDontSee("make-admin-{$admin->id}")
+        ->assertDontSee("/admin/users/{$admin->id}/admin");
+});
+
+it('says on the people page whether people can make an account themselves', function (bool $open, string $text) {
+    config()->set('relay.registration', $open);
+
+    $this->actingAs(User::factory()->admin()->withTwoFactor()->create())->get('/admin/users')->assertOk()->assertSee($text);
+})->with([
+    'registration on' => [true, 'others can make an account themselves'],
+    'registration off' => [false, 'People only come in through here'],
+]);
+
+it('lets only admins with strong authentication make someone an admin', function () {
+    $pieter = User::factory()->withTwoFactor()->create();
+    $path = "/admin/users/{$pieter->id}/admin";
+
+    $this->put($path)->assertRedirect('/login');
+    $this->actingAs($pieter)->put($path)->assertForbidden();
+    $this->actingAs(User::factory()->admin()->create())->put($path)->assertRedirect('/settings/security');
+
+    expect($pieter->fresh()->is_admin)->toBeFalse();
+});
+
 it('creates a bus and manages its members', function () {
     $admin = User::factory()->admin()->withTwoFactor()->create();
     $pieter = User::factory()->create(['handle' => 'pieter']);
