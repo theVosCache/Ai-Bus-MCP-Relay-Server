@@ -16,8 +16,10 @@
                     <x-ui.td label="Handle" class="font-mono">{{ '@'.$person->handle }}</x-ui.td>
                     <x-ui.td label="Role">@if ($person->is_admin)<x-ui.pill state="done" :dot="false">admin</x-ui.pill>@else<x-ui.pill>member</x-ui.pill>@endif</x-ui.td>
                     <x-ui.td label="Added" class="font-mono text-[13px] text-muted">{{ $person->created_at?->format('j M Y') }}</x-ui.td>
-                    @if ($person->is_admin)
+                    @if ($person->is(auth()->user()))
                         <x-ui.td class="max-tablet:hidden"></x-ui.td>
+                    @elseif ($person->is_admin)
+                        <x-ui.td class="text-right"><x-ui.button size="sm" type="button" data-dialog-open="remove-admin-{{ $person->id }}" aria-label="Remove admin: {{ $person->name }}">Remove admin</x-ui.button></x-ui.td>
                     @else
                         <x-ui.td class="text-right"><x-ui.button size="sm" type="button" data-dialog-open="make-admin-{{ $person->id }}" aria-label="Make admin: {{ $person->name }}">Make admin</x-ui.button></x-ui.td>
                     @endif
@@ -31,10 +33,20 @@
         <x-ui.dialog id="make-admin-{{ $person->id }}" title="Make admin" :action="route('admin.users.admin.update', $person)" method="PUT">
             <p class="text-sm">Make <b class="font-medium">{{ $person->name }}</b> (<span class="font-mono">{{ '@'.$person->handle }}</span>, <span class="break-all">{{ $person->email }}</span>) an admin?</p>
             <p class="text-[13px] text-muted">An admin adds people and makes them admin, and creates, changes and deletes buses. They need two-factor or a passkey to open the admin pages.</p>
-            <x-ui.callout>You cannot take this back on the website.</x-ui.callout>
             <x-slot:footer>
                 <x-ui.button variant="ghost" type="button" data-dialog-close>Cancel</x-ui.button>
                 <x-ui.button variant="primary">Make admin</x-ui.button>
+            </x-slot:footer>
+        </x-ui.dialog>
+    @endforeach
+
+    @foreach ($users->where('is_admin', true)->except(auth()->id()) as $person)
+        <x-ui.dialog id="remove-admin-{{ $person->id }}" title="Remove admin" :action="route('admin.users.admin.destroy', $person)" method="DELETE">
+            <p class="text-sm">Make <b class="font-medium">{{ $person->name }}</b> (<span class="font-mono">{{ '@'.$person->handle }}</span>, <span class="break-all">{{ $person->email }}</span>) a normal user again?</p>
+            <p class="text-[13px] text-muted">They can no longer open the admin pages. Their account, API tokens and buses stay as they are.</p>
+            <x-slot:footer>
+                <x-ui.button variant="ghost" type="button" data-dialog-close>Cancel</x-ui.button>
+                <x-ui.button variant="danger">Remove admin</x-ui.button>
             </x-slot:footer>
         </x-ui.dialog>
     @endforeach

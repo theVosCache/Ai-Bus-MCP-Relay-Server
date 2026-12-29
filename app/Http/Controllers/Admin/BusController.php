@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DestroyBusRequest;
 use App\Http\Requests\Admin\StoreBusRequest;
 use App\Models\Bus;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,7 +18,8 @@ use Illuminate\View\View;
 final class BusController extends Controller
 {
     /**
-     * Every bus on the left; the chosen one (?bus=name, else the first) with its members and delete on the right.
+     * Every bus on the left; the chosen one (?bus=name, else the first) with its members and delete on the right. The people
+     * who are not on it yet are suggested when adding a member.
      */
     public function index(Request $request): View
     {
@@ -25,7 +27,11 @@ final class BusController extends Controller
         $selected = $buses->firstWhere('name', $request->string('bus')->toString()) ?? $buses->first();
         $selected?->load(['members' => fn ($query) => $query->orderBy('name')]);
 
-        return view('admin.buses', ['buses' => $buses, 'selected' => $selected]);
+        return view('admin.buses', [
+            'buses' => $buses,
+            'selected' => $selected,
+            'peopleToAdd' => $selected === null ? [] : User::query()->whereNotIn('id', $selected->members->modelKeys())->orderBy('name')->get(['name', 'handle']),
+        ]);
     }
 
     public function store(StoreBusRequest $request, CreateBus $createBus): RedirectResponse

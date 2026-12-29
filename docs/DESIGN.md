@@ -93,8 +93,8 @@ An event: `{seq, bus, id, type, writer, addressed_to, text, created_at}`.
   (add, remove).
 - `/settings/tokens`: my tokens (create once two-factor or a passkey is set up; the token is shown once; revoke).
 - `/styleguide`: the design tokens and components (not in production; the Docker image leaves it out).
-- `/admin/users`, `/admin/buses` (admins): create users (they get a set-password link), make someone an admin, create buses, add and remove
-  members, and delete a bus with everything on it after typing its name.
+- `/admin/users`, `/admin/buses` (admins): create users (they get a set-password link), make someone an admin or a normal
+  user again (never yourself), create buses, add and remove members, and delete a bus with everything on it after typing its name.
 
 Blade with Tailwind, Livewire for the dashboard and the bus page (both poll every 15 seconds), and a little
 JavaScript for passkeys (`@laravel/passkeys`), dialogs, the phone menu, copying a token and typed confirmations

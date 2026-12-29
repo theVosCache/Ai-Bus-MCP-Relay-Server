@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Make another admin a normal user again**, with **Remove admin** on the People page. Never yourself, so there is always an admin
+  left. Their account, API tokens and buses stay.
+- **Suggestions when you add someone to a bus:** the handle field lists the people who are not on that bus yet.
+
 ## [0.5.0] - 2026-12-29
 
 From 0.4.0 or newer there is no migration.
