@@ -9,7 +9,7 @@
         "mcp",
         "agents"
     ],
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.3",
         "laravel/fortify": "^1.45",

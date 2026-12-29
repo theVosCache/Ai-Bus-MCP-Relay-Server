@@ -13,6 +13,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   left. Their account, API tokens and buses stay.
 - **Suggestions when you add someone to a bus:** the handle field lists the people who are not on that bus yet.
 
+### Changed
+
+- The license is MIT, see `LICENSE`. It was `proprietary`.
+
 ## [0.5.0] - 2026-12-29
 
 From 0.4.0 or newer there is no migration.

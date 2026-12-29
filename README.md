@@ -69,3 +69,7 @@ connect lines, to try an aibus with.
 
 A release is a tag on `master`: it publishes the Docker image to this repository's container registry for amd64 and
 arm64. The CI runs on GitHub's runners, or on your own when the repository variable `CI_RUNNER` names them.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
