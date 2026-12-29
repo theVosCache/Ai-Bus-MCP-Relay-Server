@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Actions\Users\RemoveAdmin;
 use App\Models\Bus;
 use App\Models\BusEvent;
 use App\Models\BusItem;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
 
@@ -70,6 +72,63 @@ it('offers to make someone an admin only for people who are not', function () {
         ->assertDontSee("/admin/users/{$admin->id}/admin");
 });
 
+it('makes another admin a normal user again, who then no longer gets in', function () {
+    $admin = User::factory()->admin()->withTwoFactor()->create();
+    $pieter = User::factory()->admin()->withTwoFactor()->create(['name' => 'Pieter']);
+    $sanne = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->delete("/admin/users/{$pieter->id}/admin")
+        ->assertRedirect('/admin/users')
+        ->assertSessionHas('status', 'Pieter is not an admin any more.');
+
+    expect($pieter->fresh()->is_admin)->toBeFalse()
+        ->and($admin->fresh()->is_admin)->toBeTrue()
+        ->and($sanne->fresh()->is_admin)->toBeTrue();
+    $this->actingAs($pieter->fresh())->get('/admin/users')->assertForbidden();
+});
+
+it('never lets an admin take it from themselves', function () {
+    $admin = User::factory()->admin()->withTwoFactor()->create();
+    User::factory()->admin()->create();
+
+    $this->actingAs($admin)->delete("/admin/users/{$admin->id}/admin")->assertForbidden();
+
+    expect($admin->fresh()->is_admin)->toBeTrue();
+});
+
+it('leaves an admin when two take it from each other at the same moment', function () {
+    [$anna, $bram] = User::factory()->count(2)->admin()->create();
+    $bramAsLoadedBefore = User::query()->findOrFail($bram->id);
+
+    resolve(RemoveAdmin::class)->execute($bram, $anna);
+
+    expect(fn () => resolve(RemoveAdmin::class)->execute($anna, $bramAsLoadedBefore))->toThrow(AuthorizationException::class)
+        ->and($anna->fresh()->is_admin)->toBeTrue();
+});
+
+it('offers to take it away only for other admins', function () {
+    $admin = User::factory()->admin()->withTwoFactor()->create();
+    $sanne = User::factory()->admin()->create();
+    $pieter = User::factory()->create();
+
+    $this->actingAs($admin)->get('/admin/users')
+        ->assertOk()
+        ->assertSeeInOrder(["data-dialog-open=\"remove-admin-{$sanne->id}\"", "id=\"remove-admin-{$sanne->id}\"", "/admin/users/{$sanne->id}/admin", 'name="_method" value="DELETE"'], false)
+        ->assertDontSee("remove-admin-{$admin->id}")
+        ->assertDontSee("remove-admin-{$pieter->id}");
+});
+
+it('lets only admins with strong authentication take it away', function () {
+    $sanne = User::factory()->admin()->create();
+    $path = "/admin/users/{$sanne->id}/admin";
+
+    $this->delete($path)->assertRedirect('/login');
+    $this->actingAs(User::factory()->withTwoFactor()->create())->delete($path)->assertForbidden();
+    $this->actingAs(User::factory()->admin()->create())->delete($path)->assertRedirect('/settings/security');
+
+    expect($sanne->fresh()->is_admin)->toBeTrue();
+});
+
 it('says on the people page whether people can make an account themselves', function (bool $open, string $text) {
     config()->set('relay.registration', $open);
 
@@ -107,6 +166,19 @@ it('creates a bus and manages its members', function () {
 
     $this->get('/admin/buses')->assertOk()->assertSee('team');
     $this->get('/admin/buses?bus=team')->assertOk()->assertSeeInOrder(['team', 'Members can read', 'Add member', 'Delete this bus']);
+});
+
+it('suggests the people who are not on the bus yet', function () {
+    $admin = User::factory()->admin()->withTwoFactor()->create();
+    $pieter = User::factory()->create(['handle' => 'pieter']);
+    $sanne = User::factory()->create(['handle' => 'sanne', 'name' => 'Sanne Smit']);
+    Bus::factory()->create(['name' => 'team'])->members()->attach($pieter);
+    Bus::factory()->create(['name' => 'other'])->members()->attach($sanne);
+
+    $this->actingAs($admin)->get('/admin/buses?bus=team')
+        ->assertOk()
+        ->assertSeeInOrder(['list="people-to-add"', '<datalist id="people-to-add">', '<option value="sanne">Sanne Smit</option>'], false)
+        ->assertDontSee('<option value="pieter">', false);
 });
 
 it('refuses a bad bus name', function () {

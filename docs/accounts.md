@@ -26,7 +26,8 @@ once; after that it answers "not found".
 After that, admins add people on the **People** page; each gets an e-mail link to set their password.
 
 To make someone who has an account an admin too, choose **Make admin** next to their name there. They need two-factor or a passkey
-before the admin pages open for them. The website has no way to take it back.
+before the admin pages open for them. **Remove admin** makes another admin a normal user again: their account, tokens and buses
+stay. You cannot remove yourself, so there is always an admin left.
 
 ## Making an account yourself
 

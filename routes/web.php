@@ -53,6 +53,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
         Route::put('/users/{user}/admin', [UserAdminController::class, 'update'])->whereNumber('user')->name('users.admin.update');
+        Route::delete('/users/{user}/admin', [UserAdminController::class, 'destroy'])->whereNumber('user')->name('users.admin.destroy');
         Route::get('/buses', [BusController::class, 'index'])->name('buses.index');
         Route::post('/buses', [BusController::class, 'store'])->name('buses.store');
         Route::put('/buses/{bus}/standard', [BusStandardController::class, 'update'])->name('buses.standard.update');

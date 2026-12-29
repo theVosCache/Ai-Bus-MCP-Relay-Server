@@ -56,7 +56,12 @@
                         @csrf
                         <div class="min-w-0 flex-1">
                             <label for="add-member" class="sr-only">Handle to add</label>
-                            <x-ui.input id="add-member" name="handle" mono prefix="@" placeholder="handle" autocomplete="off" required />
+                            <x-ui.input id="add-member" name="handle" mono prefix="@" placeholder="handle" autocomplete="off" list="people-to-add" required class="scheme-dark" />
+                            <datalist id="people-to-add">
+                                @foreach ($peopleToAdd as $person)
+                                    <option value="{{ $person->handle }}">{{ $person->name }}</option>
+                                @endforeach
+                            </datalist>
                             @error('handle')
                                 <p class="mt-1.5 text-[12.5px] text-red" role="alert">{{ $message }}</p>
                             @enderror
