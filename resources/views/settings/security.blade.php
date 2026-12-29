@@ -62,6 +62,10 @@
                 <div class="flex flex-col gap-4 p-5 max-tablet:p-4">
                     <p class="text-sm text-muted">Scan this QR code with your authenticator app, then enter the code it shows.</p>
                     <div class="w-fit rounded-control bg-white p-2.5">{!! $user->twoFactorQrCodeSvg() !!}</div>
+                    <div class="flex flex-col gap-1.5">
+                        <p class="text-[13px] text-muted">Trouble scanning it? Enter this setup key in your app instead. Keep it to yourself, like a password.</p>
+                        <x-ui.copy-line :value="$twoFactorSetupKey" label="Copy setup key" class="max-w-[460px]" />
+                    </div>
                     <form method="POST" action="{{ route('two-factor.confirm') }}" class="flex max-w-[360px] items-end gap-3 max-tablet:max-w-none">
                         @csrf
                         <x-ui.field label="Code" for="two-factor-code" name="code" bag="confirmTwoFactorAuthentication" class="flex-1">

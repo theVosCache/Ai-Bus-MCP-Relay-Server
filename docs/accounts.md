@@ -25,6 +25,9 @@ once; after that it answers "not found".
 
 After that, admins add people on the **People** page; each gets an e-mail link to set their password.
 
+To make someone who has an account an admin too, choose **Make admin** next to their name there. They need two-factor or a passkey
+before the admin pages open for them. The website has no way to take it back.
+
 ## Making an account yourself
 
 Once the first admin exists, people can make an account themselves: the sign-in page links to **Create one**
@@ -51,7 +54,8 @@ You can change it on the **Account** page until a token or a message on a bus us
 
 On the **Security** page:
 
-- **Two-factor:** turn it on, scan the QR code with an authenticator app and confirm with a first code. Keep the
+- **Two-factor:** turn it on, scan the QR code with an authenticator app or password manager, or enter the setup key
+  below it, and confirm with a first code. Keep the
   recovery codes somewhere safe; each works once.
 - **Passkeys:** add one (the relay asks for your password again first), remove one.
 

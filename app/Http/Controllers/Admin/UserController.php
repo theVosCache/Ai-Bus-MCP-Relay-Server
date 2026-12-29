@@ -8,6 +8,7 @@ use App\Actions\Users\CreateUser;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Models\User;
+use App\Relay\Registration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -16,9 +17,12 @@ use Illuminate\View\View;
  */
 final class UserController extends Controller
 {
-    public function index(): View
+    public function index(Registration $registration): View
     {
-        return view('admin.users', ['users' => User::query()->orderBy('name')->get()]);
+        return view('admin.users', [
+            'users' => User::query()->orderBy('name')->get(),
+            'registrationIsOpen' => $registration->isOpen(),
+        ]);
     }
 
     public function store(StoreUserRequest $request, CreateUser $createUser): RedirectResponse

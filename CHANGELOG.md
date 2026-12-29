@@ -7,6 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Make someone an admin** on the People page, for a person who has an account already. Until now that was only possible while adding
+  them.
+- **The setup key below the QR code** when you turn on two-factor, for an app or password manager that has trouble scanning it.
+
+### Fixed
+
+- The People page no longer says that people cannot make an account themselves when they can.
+
 ## [0.4.1] - 2026-12-26
 
 **Upgrading:** follow the new page [Upgrade a relay](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/upgrade.html).
