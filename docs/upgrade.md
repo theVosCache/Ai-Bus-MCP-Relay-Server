@@ -9,7 +9,7 @@ nav_order: 3
 1. TOC
 {:toc}
 
-For whoever runs the relay: from any earlier version to 0.4.1, and after that moving buses to version 2 of the message
+For whoever runs the relay: from any earlier version to 0.5.0, and after that moving buses to version 2 of the message
 standard. Upgrading changes nothing for the people on the relay; moving a bus does, and is a step of its own, later.
 
 What to know before you start:
@@ -17,7 +17,7 @@ What to know before you start:
 - **The relay is off for a few minutes.** Nobody loses anything: every aibus keeps its messages and sends them when the
   relay is back.
 - **From 0.3.0 or older there is one migration.** It puts every bus on version 1 of the message standard, where it was
-  already. From 0.4.0 to 0.4.1 there is none.
+  already. From 0.4.0 or newer there is none.
 - **Keep the same `APP_KEY`.** Two-factor secrets are encrypted with it.
 - **You can go back** to the old version, until the first bus is on version 2. **A new bus starts on version 2**, so until you are
   sure of the upgrade, tick "Start on version 1" for every new bus.
@@ -27,7 +27,7 @@ called `relay`: change those to yours. If your database runs in a Docker network
 `docker run`. For Kubernetes or Compose, see [Other ways to run it](#other-ways-to-run-it).
 
 ```bash
-NEW=ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.4.1
+NEW=ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.5.0
 ```
 ```bash
 docker pull $NEW
@@ -393,7 +393,7 @@ spec:
   restartPolicy: Never
   containers:
     - name: relay-once
-      image: ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.4.1
+      image: ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.5.0
       command: ["sleep", "infinity"]
       envFrom:                      # the same env or envFrom as the Deployment
         - secretRef: { name: relay }

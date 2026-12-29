@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
+From 0.4.0 or newer there is no migration.
+
 ### Added
 
 - **Make someone an admin** on the People page, for a person who has an account already. Until now that was only possible while adding
@@ -120,7 +124,8 @@ The first release.
 - **Local development:** test data (`php artisan migrate:fresh --seed`), and no two-factor or setup code needed while
   `APP_ENV=local`.
 
-[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.4.1...HEAD
+[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.5.0...HEAD
+[0.5.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.4.1...0.5.0
 [0.4.1]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.2.0...0.3.0
