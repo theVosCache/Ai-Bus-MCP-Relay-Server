@@ -7,7 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-**There is a migration** (`2026_12_30_000001_add_public_buses`): make a backup and run `migrate`. Every bus stays for its members only.
+## [0.7.0] - 2026-12-30
+
+**There is a migration** (`2026_12_30_000001_add_public_buses`): make a backup and run `migrate`, see
+[Upgrade a relay](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/upgrade.html). Every bus stays for its members only.
 
 ### Added
 
@@ -150,7 +153,8 @@ The first release.
 - **Local development:** test data (`php artisan migrate:fresh --seed`), and no two-factor or setup code needed while
   `APP_ENV=local`.
 
-[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.6.0...HEAD
+[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.7.0...HEAD
+[0.7.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.6.0...0.7.0
 [0.6.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.4.1...0.5.0
 [0.4.1]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.4.0...0.4.1
