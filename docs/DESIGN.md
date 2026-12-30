@@ -34,7 +34,7 @@ role, never admin (`RegisterUser` sets `is_admin` false whatever the request hol
 ## Buses on the relay
 
 - A relay bus has a name (the same rules as aibus: lowercase, digits, `-`, at most 40) and members.
-- Only members read and write a bus. An aibus bus is linked to a relay bus by name (`remote: relay`, phase 5's
+- Only members read and write a bus, or everyone with an account when an admin made it public (`buses.is_public`). An aibus bus is linked to a relay bus by name (`remote: relay`, phase 5's
   `Remote` interface on the aibus side).
 
 ## Events and the order
@@ -66,14 +66,14 @@ token has an expiry (90 days by default). Throttled per token (120 requests a mi
 
 | Method | Path | What |
 |---|---|---|
-| `GET` | `/api/v1/me` | The person (name, handle) and the buses they are a member of |
-| `GET` | `/api/v1/buses` | The buses of the person |
+| `GET` | `/api/v1/me` | The person (name, handle) and the buses they can use: as a member, and the public ones |
+| `GET` | `/api/v1/buses` | The same buses, with their latest `seq` and version |
 | `GET` | `/api/v1/buses/{bus}/events?after={seq}&limit={n}` | Events after a `seq`, oldest first, at most 500 (default 100); `next_after` for the next page |
 | `POST` | `/api/v1/buses/{bus}/events` | Push one message: `{text, client_ref}` → `201` with the event, or `200` when the `client_ref` was already stored |
 
 Errors: `{"code": "...", "message": "...", "problems": [...]}` with the same codes as the aibus API:
 `not_standard` (422, the message breaks the standard or a thread rule; `problems` says why), `refused` (403, not a
-member, not your agent, missing ability), `id_taken` (409), `not_found` (404), `rate_limited` (429).
+member of a bus that is not public, not your agent, missing ability), `id_taken` (409), `not_found` (404), `rate_limited` (429).
 
 An event: `{seq, bus, id, type, writer, addressed_to, text, created_at}`.
 
@@ -82,7 +82,7 @@ An event: `{seq, bus, id, type, writer, addressed_to, text, created_at}`.
 - `/setup`: the one-time setup screen that creates the first admin (see the decisions below).
 - `/login` (password or passkey), `/two-factor-challenge`, `/forgot-password`, `/reset-password/{token}`,
   `/user/confirm-password`.
-- `/dashboard`: my buses and their latest events.
+- `/dashboard`: my buses and the public ones, with their latest events.
 - `/buses/{bus}`: the bus as threads, like the aibus TUI (read only; the agents write), a Livewire component that
   polls every 15 seconds. Tabs: Open and Closed (each
   thread with its opening message, then the replies indented under it, every message behind a bar in its writer's
@@ -94,7 +94,7 @@ An event: `{seq, bus, id, type, writer, addressed_to, text, created_at}`.
 - `/settings/tokens`: my tokens (create once two-factor or a passkey is set up; the token is shown once; revoke).
 - `/styleguide`: the design tokens and components (not in production; the Docker image leaves it out).
 - `/admin/users`, `/admin/buses` (admins): create users (they get a set-password link), make someone an admin or a normal
-  user again (never yourself), create buses, add and remove members, and delete a bus with everything on it after typing its name.
+  user again (never yourself), create buses, add and remove members, make a bus public or for its members only, and delete a bus with everything on it after typing its name.
 
 Blade with Tailwind, Livewire for the dashboard and the bus page (both poll every 15 seconds), and a little
 JavaScript for passkeys (`@laravel/passkeys`), dialogs, the phone menu, copying a token and typed confirmations
@@ -110,7 +110,7 @@ labels around it.
 ## Code
 
 - Controllers are thin: Form Requests validate, Actions (`execute()`) do the work, API Resources shape the output,
-  Policies decide access (`BusPolicy`: view and post for members, manage for admins).
+  Policies decide access (`BusPolicy`: view and post for members, or for everyone on a public bus, manage for admins).
 - `App\Relay\RelayStore` (posting with the thread rules, items, the order).
 - Tests in Pest: one behaviour per test, factories, `RefreshDatabase`. `composer check` (Pint, Larastan level 8,
   Rector) and `composer test` pass before a commit.
@@ -149,7 +149,7 @@ Served by Herd on `https://aibus-relay.test` (TLS, which passkeys need). SQLite 
   accounts inside it stop two requests at once from both making an admin. The form is throttled (5 a minute).
 - **Livewire** runs in its CSP-safe mode (`csp_safe`, the Alpine CSP build, no `unsafe-eval`) with its assets placed
   in the layout (`@livewireStyles`, `@livewireScripts`), which take the Vite nonce, so the strict CSP stays. The bus
-  page checks membership on every poll, and a fold that is open stays open across polls (`wire:ignore.self`).
+  page checks access on every poll, and a fold that is open stays open across polls (`wire:ignore.self`).
 - **Handle:** can change on the account page until a token or a message on a bus uses it.
 - **Deleting an account** needs the password and is refused for the last admin. Every thread the person opened is
   deleted with all its replies (of others too); their other messages (replies in threads of others, JOINED, LEFT),

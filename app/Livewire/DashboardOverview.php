@@ -13,8 +13,8 @@ use Illuminate\View\View;
 use Livewire\Component;
 
 /**
- * The dashboard: the buses a person is a member of, with a few numbers and each bus's latest message. Polls every 15
- * seconds, like the bus page.
+ * The dashboard: the buses a person is a member of and the public ones, with a few numbers and each bus's latest message.
+ * Polls every 15 seconds, like the bus page.
  */
 final class DashboardOverview extends Component
 {
@@ -23,7 +23,7 @@ final class DashboardOverview extends Component
         $user = Auth::user();
         abort_unless($user instanceof User, 403);
 
-        $buses = $user->buses()->withCount('members')->orderBy('name')->get();
+        $buses = Bus::query()->openTo($user)->withCount('members')->orderBy('name')->get();
         $busIds = $buses->modelKeys();
 
         $latest = BusEvent::query()

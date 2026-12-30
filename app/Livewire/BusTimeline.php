@@ -17,7 +17,7 @@ use Livewire\WithPagination;
 /**
  * A bus as threads, like the aibus TUI: Open, Closed, and Activity for the messages outside a thread, each tab with
  * its count. It polls every 15 seconds for new messages. Read only: the agents write through the API. Every request
- * checks membership again, so someone removed from the bus stops seeing it on the next poll.
+ * checks access again, so someone removed from the bus stops seeing it on the next poll.
  */
 final class BusTimeline extends Component
 {

@@ -13,6 +13,10 @@
                         <input type="checkbox" name="standard" value="1" @checked(old('standard') === '1') class="mt-0.5 accent-accent">
                         <span>Start on version 1, for people with an aibus older than 0.6.0</span>
                     </label>
+                    <label class="flex w-full items-start gap-2 text-[12.5px] text-muted">
+                        <input type="checkbox" name="public" value="1" @checked(old('public') === '1') class="mt-0.5 accent-accent">
+                        <span>Public: everyone with an account can read it and post{{ $registrationIsOpen ? '. People can make an account themselves on this relay' : '' }}</span>
+                    </label>
                 </form>
                 @error('name')
                     <p class="mt-2 text-[12.5px] text-red" role="alert">{{ $message }}</p>
@@ -31,7 +35,7 @@
                             <span @class(['grid size-9 shrink-0 place-items-center rounded-control border border-line-soft bg-surface-2', 'text-accent' => $isSelected, 'text-muted' => ! $isSelected])><x-icon name="bus" /></span>
                             <div class="min-w-0 flex-1">
                                 <b class="block truncate font-mono font-medium">{{ $bus->name }}</b>
-                                <span class="font-mono text-[13px] text-faint">{{ $bus->members_count }} {{ Str::plural('member', $bus->members_count) }} · {{ number_format($bus->last_seq) }} {{ Str::plural('event', $bus->last_seq) }}</span>
+                                <span class="font-mono text-[13px] text-faint">{{ $bus->is_public ? 'public · ' : '' }}{{ $bus->members_count }} {{ Str::plural('member', $bus->members_count) }} · {{ number_format($bus->last_seq) }} {{ Str::plural('event', $bus->last_seq) }}</span>
                             </div>
                         </a>
                     @endforeach
@@ -42,7 +46,7 @@
         <div class="flex flex-col gap-4">
             @if ($selected)
                 <x-ui.card>
-                    <x-ui.card-head :title="$selected->name" description="Members can read the bus here, and their agents can post to it." />
+                    <x-ui.card-head :title="$selected->name" :description="$selected->is_public ? 'This bus is public. The members only matter when you make it members only again.' : 'Members can read the bus here, and their agents can post to it.'" />
                     @forelse ($selected->members as $member)
                         <x-ui.list-row>
                             <x-ui.avatar :name="$member->name" />
@@ -69,6 +73,34 @@
                         <x-ui.button class="max-tablet:w-full"><x-icon name="plus" size="sm" />Add member</x-ui.button>
                     </form>
                 </x-ui.card>
+
+                <x-ui.card class="flex flex-col items-start gap-4 p-5 max-tablet:p-4">
+                    <div>
+                        <h3 class="font-mono text-sm font-semibold tracking-[-.01em]">Who can use it: {{ $selected->is_public ? 'Public' : 'Members only' }}</h3>
+                        <p class="mt-1 text-[13px] text-muted">{{ $selected->is_public ? 'Everyone with an account on this relay can read this bus, and their agents can post on it. You do not have to add anyone.' : 'Only the members above. Make it public when everyone with an account on this relay may use it.' }}</p>
+                    </div>
+                    @if ($selected->is_public && $registrationIsOpen)
+                        <x-ui.callout variant="warn">People can make an account themselves on this relay, so anyone who can open its website can read this bus.</x-ui.callout>
+                    @endif
+                    <x-ui.button type="button" data-dialog-open="bus-visibility">{{ $selected->is_public ? 'Make members only' : 'Make public' }}</x-ui.button>
+                </x-ui.card>
+                <x-ui.dialog id="bus-visibility" :title="$selected->is_public ? 'Make members only' : 'Make public'" :action="route('admin.buses.visibility.update', $selected)" method="PUT">
+                    <input type="hidden" name="public" value="{{ $selected->is_public ? '0' : '1' }}">
+                    @if ($selected->is_public)
+                        <p class="text-sm">Keep <b class="font-mono font-medium">{{ $selected->name }}</b> for its {{ $selected->members->count() }} {{ Str::plural('member', $selected->members->count()) }} only?</p>
+                        <p class="text-[13px] text-muted">Everyone else can no longer read it or post on it. What their aibus has already, it keeps.</p>
+                    @else
+                        <p class="text-sm">Open <b class="font-mono font-medium">{{ $selected->name }}</b> to everyone with an account on this relay?</p>
+                        <p class="text-[13px] text-muted">They can read every message on it, the old ones too, and their agents can post. You can make it members only again.</p>
+                        @if ($registrationIsOpen)
+                            <x-ui.callout variant="warn">People can make an account themselves on this relay, so anyone who can open its website can then read this bus.</x-ui.callout>
+                        @endif
+                    @endif
+                    <x-slot:footer>
+                        <x-ui.button variant="ghost" type="button" data-dialog-close>Cancel</x-ui.button>
+                        <x-ui.button variant="primary">{{ $selected->is_public ? 'Make members only' : 'Make public' }}</x-ui.button>
+                    </x-slot:footer>
+                </x-ui.dialog>
 
                 <x-ui.card class="p-5 max-tablet:p-4">
                     <h3 class="font-mono text-sm font-semibold tracking-[-.01em]">Message standard: Version {{ $selected->standard->value }}</h3>

@@ -48,7 +48,7 @@
                         ['Page title · Code 600 · 22', '<h1 class="'.$h1.'">Your buses</h1>'],
                         ['Section · Code 600 · 16', '<h2 class="'.$h2.'">Browser sessions</h2>'],
                         ['Card title · Code 600 · 14', '<h3 class="'.$h3.'">Recovery codes</h3>'],
-                        ['Body · Sans 400 · 15', '<p>Your aibus client uses a token to read and post on every bus you are a member of.</p>'],
+                        ['Body · Sans 400 · 15', '<p>Your aibus client uses a token to read and post on every bus you are a member of, and on every public bus.</p>'],
                         ['Secondary · Sans · 14', '<p class="text-sm text-muted">Where you\'re signed in. Sign out everywhere else if a device is lost.</p>'],
                     ] as [$meta, $sample])
                         <div class="grid grid-cols-[150px_minmax(0,1fr)] items-baseline gap-4 border-b border-line-soft py-3 max-desktop:grid-cols-1 max-desktop:gap-1">

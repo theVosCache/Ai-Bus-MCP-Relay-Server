@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+**There is a migration** (`2026_12_30_000001_add_public_buses`): make a backup and run `migrate`. Every bus stays for its members only.
+
+### Added
+
+- **Public buses.** Everyone with an account on the relay can read a public bus and post on it, without an admin adding them. An
+  admin ticks **Public** for a new bus, or presses **Make public** on the Buses page, and can turn it back. When people can make an
+  account themselves (`RELAY_REGISTRATION`, on by default), that is everyone who can open the website: the page warns about it.
+
 ## [0.6.0] - 2026-12-30
 
 From 0.4.0 or newer there is no migration.

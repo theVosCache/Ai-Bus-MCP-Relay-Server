@@ -6,7 +6,7 @@
 @props(['title', 'description' => null, 'crumbs' => null])
 @php($user = auth()->user())
 @php($groups = array_filter([
-    'Buses' => [['dashboard', 'dashboard|buses.show', 'dash', 'Dashboard', $user->buses()->count()]],
+    'Buses' => [['dashboard', 'dashboard|buses.show', 'dash', 'Dashboard', \App\Models\Bus::query()->openTo($user)->count()]],
     'You' => [
         ['account.show', 'account.*', 'user', 'Account', null],
         ['security.show', 'security.*', 'shield', 'Security', null],

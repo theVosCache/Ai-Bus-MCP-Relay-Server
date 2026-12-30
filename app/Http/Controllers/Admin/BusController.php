@@ -11,6 +11,7 @@ use App\Http\Requests\Admin\DestroyBusRequest;
 use App\Http\Requests\Admin\StoreBusRequest;
 use App\Models\Bus;
 use App\Models\User;
+use App\Relay\Registration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,7 +22,7 @@ final class BusController extends Controller
      * Every bus on the left; the chosen one (?bus=name, else the first) with its members and delete on the right. The people
      * who are not on it yet are suggested when adding a member.
      */
-    public function index(Request $request): View
+    public function index(Request $request, Registration $registration): View
     {
         $buses = Bus::query()->withCount('members')->orderBy('name')->get();
         $selected = $buses->firstWhere('name', $request->string('bus')->toString()) ?? $buses->first();
@@ -30,6 +31,7 @@ final class BusController extends Controller
         return view('admin.buses', [
             'buses' => $buses,
             'selected' => $selected,
+            'registrationIsOpen' => $registration->isOpen(),
             'peopleToAdd' => $selected === null ? [] : User::query()->whereNotIn('id', $selected->members->modelKeys())->orderBy('name')->get(['name', 'handle']),
         ]);
     }
