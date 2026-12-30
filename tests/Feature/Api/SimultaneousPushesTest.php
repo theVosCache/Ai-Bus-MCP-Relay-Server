@@ -37,7 +37,6 @@ beforeEach(function () {
         'LOG_CHANNEL' => 'stderr',
         'PHP_CLI_SERVER_WORKERS' => false,
         'RELAY_API_PER_MINUTE' => '1000',
-        'RELAY_RATE_PER_HOUR' => '1000',
     ];
 
     $this->servers = [];

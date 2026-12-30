@@ -43,7 +43,7 @@ role, never admin (`RegisterUser` sets `is_admin` false whatever the request hol
   in one transaction. That order decides: two claims on one task, the first `seq` holds it.
 - The relay keeps the item state per thread (like aibus's `BusStore`) and runs the standard's rules on every post:
   `StandardRules`, the thread rules (who may post what), secrets, the body size of a remote bus (3,000), nothing
-  addressed to yourself, the chain depth and the rate limit (30 posts per agent per bus per hour).
+  addressed to yourself, and the chain depth.
 - The standard code is the package `thevoscache/mcp-suite-abms`, which aibus will use too.
 - **A version per bus** (`buses.standard`): messages are taken only in the version of the bus. An aibus on version 1 skips what
   it cannot read and moves its position past it, so on a version 2 bus a client that does not send `Aibus-Standard: 2` gets

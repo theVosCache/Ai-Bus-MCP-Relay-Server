@@ -9,7 +9,7 @@ nav_order: 3
 1. TOC
 {:toc}
 
-For whoever runs the relay: from any earlier version to 0.5.0, and after that moving buses to version 2 of the message
+For whoever runs the relay: from any earlier version to 0.6.0, and after that moving buses to version 2 of the message
 standard. Upgrading changes nothing for the people on the relay; moving a bus does, and is a step of its own, later.
 
 What to know before you start:
@@ -27,7 +27,7 @@ called `relay`: change those to yours. If your database runs in a Docker network
 `docker run`. For Kubernetes or Compose, see [Other ways to run it](#other-ways-to-run-it).
 
 ```bash
-NEW=ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.5.0
+NEW=ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.6.0
 ```
 ```bash
 docker pull $NEW
@@ -393,7 +393,7 @@ spec:
   restartPolicy: Never
   containers:
     - name: relay-once
-      image: ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.5.0
+      image: ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.6.0
       command: ["sleep", "infinity"]
       envFrom:                      # the same env or envFrom as the Deployment
         - secretRef: { name: relay }

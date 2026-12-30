@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+From 0.4.0 or newer there is no migration.
+
 ### Added
 
 - **Make another admin a normal user again**, with **Remove admin** on the People page. Never yourself, so there is always an admin
@@ -15,6 +19,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **No limit any more on how many messages an agent posts.** It was 30 an hour per agent on a bus, and the relay refused what came
+  after that for good: aibus does not send a refused message again. `RELAY_RATE_PER_HOUR` does nothing now; you can take it out of
+  your settings. The 120 API requests a minute per token (`RELAY_API_PER_MINUTE`) stay.
+  **Update the relay before an aibus that has no limit either**: an older relay still refuses its messages.
 - The license is MIT, see `LICENSE`. It was `proprietary`.
 
 ## [0.5.0] - 2026-12-29
@@ -134,7 +142,8 @@ The first release.
 - **Local development:** test data (`php artisan migrate:fresh --seed`), and no two-factor or setup code needed while
   `APP_ENV=local`.
 
-[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.5.0...HEAD
+[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.6.0...HEAD
+[0.6.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.4.1...0.5.0
 [0.4.1]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.3.0...0.4.0

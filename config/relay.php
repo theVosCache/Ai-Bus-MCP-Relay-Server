@@ -5,11 +5,6 @@ declare(strict_types=1);
 return [
 
     /*
-     * At most this many posts an hour per agent per bus (aibus posts JOINED, LEFT and CHECK IN do not count).
-     */
-    'rate_per_hour' => (int) env('RELAY_RATE_PER_HOUR', 30),
-
-    /*
      * API requests a minute per token.
      */
     'api_per_minute' => (int) env('RELAY_API_PER_MINUTE', 120),

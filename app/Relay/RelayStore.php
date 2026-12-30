@@ -25,14 +25,11 @@ use TheVosCache\McpSuite\Abms\Version;
 
 /**
  * The events of the relay's buses, in one order per bus. A push is checked like aibus checks a post (the standard,
- * the thread rules, secrets, the size of a remote bus, self-address, chain depth, the rate limit) and gets the next
- * seq in one transaction with the bus row locked, so the relay is the referee: the first claim holds the task.
+ * the thread rules, secrets, the size of a remote bus, self-address, chain depth) and gets the next seq in one
+ * transaction with the bus row locked, so the relay is the referee: the first claim holds the task.
  */
 final readonly class RelayStore
 {
-    /** Types aibus posts itself; they do not count for the rate limit. */
-    private const array OWN_TYPES = ['JOINED', 'LEFT', 'CHECK IN'];
-
     public function __construct(
         private MessageFormat $format,
         private BusChecks $checks,
@@ -90,10 +87,6 @@ final readonly class RelayStore
 
             $depth = $message->type === MessageType::Task ? $this->referencedDepth($bus, $message) : null;
             $problems = $this->checks->check($message, BusKind::Remote, $thread, $depth);
-
-            if (! in_array($message->type->value, self::OWN_TYPES, true) && $this->postsInLastHour($bus, (string) $message->writer()) >= (int) config('relay.rate_per_hour')) {
-                $problems[] = 'You posted '.config('relay.rate_per_hour').' messages on this bus in the last hour; that is the limit. Ask your user before posting more.';
-            }
 
             if ($problems !== []) {
                 throw RelayException::notStandard(array_values(array_unique($problems)));
@@ -240,10 +233,5 @@ final readonly class RelayStore
         $depth = $bus->items()->whereIn('item_id', $ids)->max('depth');
 
         return $depth === null ? null : (int) $depth;
-    }
-
-    private function postsInLastHour(Bus $bus, string $writer): int
-    {
-        return $bus->events()->where('writer', $writer)->whereNotIn('type', self::OWN_TYPES)->where('created_at', '>=', now()->subHour())->count();
     }
 }

@@ -123,6 +123,7 @@ start() {
     mkdir -m 700 "${folder}"
     (
         umask 077
+        # RELAY_RATE_PER_HOUR: relays before 0.6.0 take only 30 posts an hour per agent without it.
         cat >"${folder}/relay.env" <<ENV
 APP_ENV=production
 APP_KEY=base64:$(head -c 32 /dev/urandom | base64)
