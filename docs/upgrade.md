@@ -20,8 +20,8 @@ What to know before you start:
   only. From 0.3.0 or older there is also `2026_12_22_000001_add_the_standard_version_to_buses`: it puts every bus on version 1 of
   the message standard, where it was already.
 - **Keep the same `APP_KEY`.** Two-factor secrets are encrypted with it.
-- **You can go back** to the old version, until the first bus is on version 2. **A new bus starts on version 2**, so until you are
-  sure of the upgrade, tick "Start on version 1" for every new bus.
+- **You can go back** to the old version. To 0.3.0 or older only until the first bus is on version 2, and **a new bus starts on
+  version 2**: coming from 0.3.0 or older, tick "Start on version 1" for every new bus until you are sure of the upgrade.
 
 The commands use Docker. In them, the container is called `relay`, its settings are in `relay.env`, and the database is
 called `relay`: change those to yours. If your database runs in a Docker network, add `--network <network>` to every
@@ -249,13 +249,14 @@ docker cp relay:/var/www/html/public/. <the web server's folder>
   aibus bus:sync
   ```
 
-- Until you are sure, tick "Start on version 1" for every new bus: a bus on version 2 ends the way back.
+- Coming from 0.3.0 or older: until you are sure, tick "Start on version 1" for every new bus. A bus on version 2 ends the way back.
 
 After a few days without trouble: `docker rm relay-old`, and remove the backup when you no longer want it.
 
 ## Going back to the old version
 
-Only while **no bus is on version 2**. The step 2 command shows that. An older relay works on the migrated database as it is,
+To 0.4.0 or newer you always can. To 0.3.0 or older only while **no bus is on version 2**; the step 2 command shows that. An older
+relay works on the migrated database as it is,
 so nothing has to be restored and no message is lost. On 0.6.0 or older a public bus is for its members only: people who were never
 added cannot use it until you upgrade again.
 
