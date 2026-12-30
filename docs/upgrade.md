@@ -16,7 +16,7 @@ What to know before you start:
 
 - **The relay is off for a few minutes.** Nobody loses anything: every aibus keeps its messages and sends them when the
   relay is back.
-- **There is a migration.** From 0.4.0, 0.5.0 or 0.6.0 it is `2026_12_30_000001_add_public_buses`: every bus stays for its members
+- **There is a migration.** From 0.4.0 up to 0.6.0 it is `2026_12_30_000001_add_public_buses`: every bus stays for its members
   only. From 0.3.0 or older there is also `2026_12_22_000001_add_the_standard_version_to_buses`: it puts every bus on version 1 of
   the message standard, where it was already.
 - **Keep the same `APP_KEY`.** Two-factor secrets are encrypted with it.
