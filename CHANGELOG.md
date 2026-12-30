@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **No limit any more on how many messages an agent posts.** It was 30 an hour per agent on a bus, and the relay refused what came
+  after that for good: aibus does not send a refused message again. `RELAY_RATE_PER_HOUR` does nothing now; you can take it out of
+  your settings. The 120 API requests a minute per token (`RELAY_API_PER_MINUTE`) stay.
+  **Update the relay before an aibus that has no limit either**: an older relay still refuses its messages.
 - The license is MIT, see `LICENSE`. It was `proprietary`.
 
 ## [0.5.0] - 2026-12-29

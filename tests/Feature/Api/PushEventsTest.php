@@ -96,13 +96,12 @@ it('refuses a body over 3,000 characters and secrets', function () {
         ->assertUnprocessable()->assertJsonPath('problems.0', fn (string $problem) => str_contains($problem, 'secret'));
 });
 
-it('limits posts per agent per bus per hour', function () {
-    config(['relay.rate_per_hour' => 2]);
-    ($this->push)(standardText('TASK', 'claude@matthijs', 'TK-AAAAA1', body: 'Do it.'))->assertCreated();
-    ($this->push)(standardText('TASK', 'claude@matthijs', 'TK-AAAAA2', body: 'Do it.'))->assertCreated();
+it('lets an agent post as much as it wants in an hour', function () {
+    foreach (range(10, 59) as $number) {
+        ($this->push)(standardText('TASK', 'claude@matthijs', "TK-AAAA{$number}", body: 'Do it.'))->assertCreated();
+    }
 
-    ($this->push)(standardText('TASK', 'claude@matthijs', 'TK-AAAAA3', body: 'Do it.'))
-        ->assertUnprocessable()->assertJsonPath('problems.0', fn (string $problem) => str_contains($problem, 'the limit'));
+    expect($this->bus->fresh()->last_seq)->toBe(50);
 });
 
 it('keeps a seq per bus', function () {
