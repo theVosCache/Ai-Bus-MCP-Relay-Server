@@ -1,4 +1,4 @@
-<x-layouts.shell title="API tokens" :description="'Your aibus client uses a token to read and post on every bus you are a member of. Tokens expire after '.config('relay.token_days').' days.'">
+<x-layouts.shell title="API tokens" :description="'Your aibus client uses a token to read and post on every bus you are a member of, and on every public bus. Tokens expire after '.config('relay.token_days').' days.'">
     <x-slot:actions>
         <x-ui.button variant="primary" type="button" data-dialog-open="create-token"><x-icon name="plus" size="sm" />Create token</x-ui.button>
     </x-slot:actions>
@@ -42,7 +42,7 @@
         <x-ui.field label="Name" for="token-name" name="name" required hint="Where it is used, so you know which one to revoke.">
             <x-ui.input id="token-name" name="name" :value="old('name')" placeholder="macbook aibus" autocomplete="off" required />
         </x-ui.field>
-        <p class="text-[13px] text-muted">Reads and posts on every bus you are a member of. Expires in {{ config('relay.token_days') }} days.</p>
+        <p class="text-[13px] text-muted">Reads and posts on every bus you are a member of, and on every public bus. Expires in {{ config('relay.token_days') }} days.</p>
         <x-slot:footer>
             <x-ui.button variant="ghost" type="button" data-dialog-close>Cancel</x-ui.button>
             <x-ui.button variant="primary">Create token</x-ui.button>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\Bus;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -21,7 +22,7 @@ final class MeResource extends JsonResource
         return [
             'name' => $this->name,
             'handle' => $this->handle,
-            'buses' => $this->buses()->orderBy('name')->pluck('name')->all(),
+            'buses' => Bus::query()->openTo($this->resource)->orderBy('name')->pluck('name')->all(),
         ];
     }
 }

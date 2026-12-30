@@ -19,4 +19,12 @@ class BusFactory extends Factory
     {
         return ['name' => fake()->unique()->regexify('[a-z]{4,10}')];
     }
+
+    /**
+     * Open to everyone with an account.
+     */
+    public function public(): static
+    {
+        return $this->state(['is_public' => true]);
+    }
 }

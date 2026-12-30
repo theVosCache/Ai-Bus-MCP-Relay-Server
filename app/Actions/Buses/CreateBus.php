@@ -11,6 +11,6 @@ final class CreateBus
 {
     public function execute(NewBus $data): Bus
     {
-        return Bus::query()->create(['name' => $data->name, 'standard' => $data->standard]);
+        return Bus::query()->create(['name' => $data->name, 'standard' => $data->standard, 'is_public' => $data->isPublic]);
     }
 }

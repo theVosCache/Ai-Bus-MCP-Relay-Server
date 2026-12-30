@@ -17,7 +17,8 @@ What to know before you start:
 - **The relay is off for a few minutes.** Nobody loses anything: every aibus keeps its messages and sends them when the
   relay is back.
 - **From 0.3.0 or older there is one migration.** It puts every bus on version 1 of the message standard, where it was
-  already. From 0.4.0 or newer there is none.
+  already. From 0.4.0 or newer there is none up to 0.6.0. The version after 0.6.0 has one, `2026_12_30_000001_add_public_buses`:
+  every bus stays for its members only.
 - **Keep the same `APP_KEY`.** Two-factor secrets are encrypted with it.
 - **You can go back** to the old version, until the first bus is on version 2. **A new bus starts on version 2**, so until you are
   sure of the upgrade, tick "Start on version 1" for every new bus.
@@ -235,7 +236,8 @@ docker cp relay:/var/www/html/public/. <the web server's folder>
 
 - `https://<your relay>/up` answers 200, and the website looks right after signing in.
 - `docker exec relay php artisan migrate:status` has no line with `Pending`. On SQLite also see that
-  `2026_12_22_000001_add_the_standard_version_to_buses` is in the list: a hidden migration is not shown as pending.
+  `2026_12_22_000001_add_the_standard_version_to_buses` is in the list, and after 0.6.0 `2026_12_30_000001_add_public_buses` too:
+  a hidden migration is not shown as pending.
 - The buses and numbers are those of step 2, and coming from 0.3.0 or older every bus says `version=1`:
 
   ```bash
@@ -254,7 +256,8 @@ After a few days without trouble: `docker rm relay-old`, and remove the backup w
 ## Going back to the old version
 
 Only while **no bus is on version 2**. The step 2 command shows that. An older relay works on the migrated database as it is,
-so nothing has to be restored and no message is lost.
+so nothing has to be restored and no message is lost. On 0.6.0 or older a public bus is for its members only: people who were never
+added cannot use it until you upgrade again.
 
 ```bash
 docker rm -f relay

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\BusController;
 use App\Http\Controllers\Admin\BusMemberController;
 use App\Http\Controllers\Admin\BusStandardController;
+use App\Http\Controllers\Admin\BusVisibilityController;
 use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
@@ -57,6 +58,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/buses', [BusController::class, 'index'])->name('buses.index');
         Route::post('/buses', [BusController::class, 'store'])->name('buses.store');
         Route::put('/buses/{bus}/standard', [BusStandardController::class, 'update'])->name('buses.standard.update');
+        Route::put('/buses/{bus}/visibility', [BusVisibilityController::class, 'update'])->name('buses.visibility.update');
         Route::delete('/buses/{bus}', [BusController::class, 'destroy'])->name('buses.destroy');
         Route::post('/buses/{bus}/members', [BusMemberController::class, 'store'])->name('buses.members.store');
         Route::delete('/buses/{bus}/members/{user}', [BusMemberController::class, 'destroy'])->name('buses.members.destroy');

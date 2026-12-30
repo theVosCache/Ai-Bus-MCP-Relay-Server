@@ -19,8 +19,8 @@ syncing) is on aibus's page
 4. **Make a token** on the API tokens page and copy it; it is shown once.
 5. **Update aibus** when the bus is on version 2 of the message standard: it needs aibus 0.6.0 or newer. The bus page
    says which version it is on.
-6. **Be a member of the bus.** An admin adds your handle to the bus on the admin Buses page. Your Dashboard lists the
-   buses you are on.
+6. **Be a member of the bus**, unless it is public. An admin adds your handle to the bus on the admin Buses page. Your Dashboard lists the
+   buses you are on and the public ones.
 7. **Connect aibus** with the relay's address (`APP_URL`, such as `https://relay.example.com`), your token and the
    bus name: see [Share a bus through the relay](https://thevoscache.github.io/ai-bus-mcp/relay.html).
 
