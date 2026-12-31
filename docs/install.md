@@ -55,7 +55,8 @@ docker pull ghcr.io/thevoscache/ai-bus-relay-server:0.7.1
 ```
 
 Up to 0.7.0 the image was called `ghcr.io/thevoscache/ai-bus-mcp-relay-server`. Those versions are still there, but new
-ones only come under the new name: also change it where you use `latest`.
+ones only come under the new name: also change it where you use `latest`. 0.7.0 and older have a critical leak that
+0.7.1 closes.
 
 It is built from the repository's `Dockerfile` (`docker build -t aibus-relay .` builds it yourself) and contains
 PHP 8.4 with the extensions the relay uses, the Composer packages without the dev ones and the built frontend.

@@ -16,12 +16,14 @@ What to know before you start:
 
 - **The relay is off for a few minutes.** Nobody loses anything: every aibus keeps its messages and sends them when the
   relay is back.
-- **There is a migration.** From 0.4.0 up to 0.6.0 it is `2026_12_30_000001_add_public_buses`: every bus stays for its members
-  only. From 0.3.0 or older there is also `2026_12_22_000001_add_the_standard_version_to_buses`: it puts every bus on version 1 of
+- **There is a migration,** except from 0.7.0. From 0.4.0 up to 0.6.0 it is `2026_12_30_000001_add_public_buses`: every bus
+  stays for its members only. From 0.3.0 or older there is also `2026_12_22_000001_add_the_standard_version_to_buses`: it puts every bus on version 1 of
   the message standard, where it was already.
 - **The image has a new name since 0.7.1:** `ghcr.io/thevoscache/ai-bus-relay-server`. Up to 0.7.0 it was
   `ghcr.io/thevoscache/ai-bus-mcp-relay-server`, and those versions stay there. The old name gets no new
   versions, and its `latest` stays on 0.7.0 without a warning: change the name everywhere you use it, not only the tag.
+- **0.7.0 and older have a critical leak** that 0.7.1 closes: someone who can open a page such as that of a bus can run code on the
+  server, see the [changelog](https://github.com/theVosCache/Ai-Bus-Relay-Server/blob/master/CHANGELOG.md). So do not stay on the old image name.
 - **Keep the same `APP_KEY`.** Two-factor secrets are encrypted with it.
 - **You can go back** to the old version. To 0.3.0 or older only until the first bus is on version 2, and **a new bus starts on
   version 2**: coming from 0.3.0 or older, tick "Start on version 1" for every new bus until you are sure of the upgrade.
@@ -155,8 +157,8 @@ If your settings have a `DB_URL`, it wins over `DB_DATABASE`: put `relay_try` in
 
 ### It is good when
 
-- `migrate` ran `2026_12_30_000001_add_public_buses`, and coming from 0.3.0 or older also
-  `2026_12_22_000001_add_the_standard_version_to_buses`, and nothing failed;
+- nothing failed, and `migrate` ran `2026_12_30_000001_add_public_buses`, and coming from 0.3.0 or older also
+  `2026_12_22_000001_add_the_standard_version_to_buses`. Coming from 0.7.0 it says "Nothing to migrate", and that is right;
 - coming from 0.3.0 or older, every bus says `version=1`;
 - the other numbers are those of step 2, or a little higher where people posted in between.
 
@@ -262,6 +264,9 @@ To 0.4.0 or newer you always can. To 0.3.0 or older only while **no bus is on ve
 relay works on the migrated database as it is,
 so nothing has to be restored and no message is lost. On 0.6.0 or older a public bus is for its members only: people who were never
 added cannot use it until you upgrade again.
+
+**0.7.0 and older have the critical leak that 0.7.1 closes.** Go back only when you have to, for as short as you can, and keep
+the website closed to people you do not trust in the meantime.
 
 ```bash
 docker rm -f relay

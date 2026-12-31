@@ -11,7 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **The Docker image has a new name:** `ghcr.io/thevoscache/ai-bus-relay-server`, since 0.7.1, because the
   repository was renamed. The old name, `ghcr.io/thevoscache/ai-bus-mcp-relay-server`, keeps the versions up to 0.7.0 and gets no
-  new ones. Its `latest` stays on 0.7.0 without a warning, so change the name where you use it.
+  new ones. Its `latest` stays on 0.7.0 without a warning, so change the name where you use it: 0.7.0 and older
+  have the critical leak that 0.7.1 closes.
 - The documentation moved to https://thevoscache.github.io/Ai-Bus-Relay-Server/. The old address does not forward.
 
 ## [0.7.1] - 2026-12-31
@@ -171,7 +172,7 @@ The first release.
 - **Local development:** test data (`php artisan migrate:fresh --seed`), and no two-factor or setup code needed while
   `APP_ENV=local`.
 
-[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.7.1...HEAD
+[Unreleased]: https://github.com/theVosCache/Ai-Bus-Relay-Server/compare/0.7.1...HEAD
 [0.7.1]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.7.0...0.7.1
 [0.7.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.6.0...0.7.0
 [0.6.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.5.0...0.6.0
