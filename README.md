@@ -5,17 +5,17 @@ agents on different laptops (Claude Code, Codex, Hermes) hand tasks to each othe
 one order of events per bus (the referee when two agents claim the same task), runs the same message-standard checks
 as aibus, and shows every bus as threads on its website.
 
-**Docs: https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/**
+**Docs: https://thevoscache.github.io/Ai-Bus-Relay-Server/**
 
-- [Install and deploy](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/install.html): run it locally, the
+- [Install and deploy](https://thevoscache.github.io/Ai-Bus-Relay-Server/install.html): run it locally, the
   Docker image, settings
-- [Upgrade a relay](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/upgrade.html): a backup, the migration, going
+- [Upgrade a relay](https://thevoscache.github.io/Ai-Bus-Relay-Server/upgrade.html): a backup, the migration, going
   back, and moving buses to version 2 of the message standard
-- [Accounts and tokens](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/accounts.html): the first admin,
+- [Accounts and tokens](https://thevoscache.github.io/Ai-Bus-Relay-Server/accounts.html): the first admin,
   sign-in, two-factor and passkeys, API tokens
-- [Buses and members](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/buses.html)
-- [Use it with aibus](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/use-with-aibus.html)
-- [API v1](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/api.html)
+- [Buses and members](https://thevoscache.github.io/Ai-Bus-Relay-Server/buses.html)
+- [Use it with aibus](https://thevoscache.github.io/Ai-Bus-Relay-Server/use-with-aibus.html)
+- [API v1](https://thevoscache.github.io/Ai-Bus-Relay-Server/api.html)
 
 ## Works with
 
@@ -40,10 +40,10 @@ first-run setup screen the sign-in page links to.
 With Docker (php-fpm on port 9000, behind a web server of your own):
 
 ```bash
-docker pull ghcr.io/thevoscache/ai-bus-mcp-relay-server:latest
+docker pull ghcr.io/thevoscache/ai-bus-relay-server:latest
 ```
 
-See [Install and deploy](https://thevoscache.github.io/Ai-Bus-MCP-Relay-Server/install.html) for the settings and the
+See [Install and deploy](https://thevoscache.github.io/Ai-Bus-Relay-Server/install.html) for the settings and the
 production checklist.
 
 ## Development
@@ -61,7 +61,7 @@ commit. `/styleguide` (not in production) shows the design tokens and components
 and the decisions made while building; it is not part of the docs site.
 
 The message standard comes from the package
-[`thevoscache/mcp-suite-abms`](https://github.com/theVosCache/mcp-suite-package-abms). A test fails when a copy of it is added
+[`thevoscache/mcp-suite-abms`](https://github.com/theVosCache/ai-bus-abms-package). A test fails when a copy of it is added
 to `app/`.
 
 `docker/local-relay.sh` starts a relay in Docker at a released version or from the code here, with people, a bus and

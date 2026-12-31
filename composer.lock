@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "41b200d50df2c266091a441a43e07f21",
+    "content-hash": "8a0a644a1e4aae5a5e03a5ee340ffe9d",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -7554,12 +7554,12 @@
             "version": "0.2.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/theVosCache/mcp-suite-package-abms.git",
+                "url": "https://github.com/theVosCache/ai-bus-abms-package.git",
                 "reference": "f6189d3d6c4c46bbd28327a0929dfb7eb5a99f8b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/theVosCache/mcp-suite-package-abms/zipball/f6189d3d6c4c46bbd28327a0929dfb7eb5a99f8b",
+                "url": "https://api.github.com/repos/theVosCache/ai-bus-abms-package/zipball/f6189d3d6c4c46bbd28327a0929dfb7eb5a99f8b",
                 "reference": "f6189d3d6c4c46bbd28327a0929dfb7eb5a99f8b",
                 "shasum": ""
             },

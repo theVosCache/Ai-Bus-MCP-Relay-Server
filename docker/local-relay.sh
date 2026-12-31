@@ -33,7 +33,9 @@ fail() {
     exit 1
 }
 
-IMAGE=ghcr.io/thevoscache/ai-bus-mcp-relay-server
+IMAGE=ghcr.io/thevoscache/ai-bus-relay-server
+# What the image was called up to and including 0.7.0. Those versions exist under this name only.
+OLD_IMAGE=ghcr.io/thevoscache/ai-bus-mcp-relay-server
 LABEL=nl.thevoscache.aibus-local-relay
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -75,6 +77,9 @@ image_for() {
         docker build --quiet --tag "${image}" "${PROJECT}" >/dev/null
     elif [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
         image="${IMAGE}:$1"
+        if [ "$(printf '%s\n' "$1" 0.7.0 | sort -V | tail -n 1)" = 0.7.0 ]; then
+            image="${OLD_IMAGE}:$1"
+        fi
         docker image inspect "${image}" >/dev/null 2>&1 || docker pull "${image}"
     else
         fail "The version is a release such as 0.3.0, or current: not '$1'."
