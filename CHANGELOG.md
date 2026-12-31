@@ -7,6 +7,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+There is no migration.
+
+### Security
+
+- **Updated 13 packages the relay is built on**, which closes the 41 security advisories known for them on 2026-12-31. Two of them
+  could be used against a relay:
+  - Someone without an account could find out whether a file exists on the server, or make the server open an FTP connection to
+    another computer, with a crafted upload request
+    ([CVE-2026-149603](https://symfony.com/cve-2026-149603), `symfony/http-foundation`). The relay never gave out the content of
+    such a file.
+  - A crafted e-mail address, such as `"<someone@one.example>"@two.example`, was accepted and shown as an address at
+    `two.example`, while the link to set a password went to `someone@one.example`
+    ([CVE-2026-149607](https://symfony.com/cve-2026-149607), `symfony/mime`). The mail now goes to the address as it is shown.
+
+  Of the other advisories, one led to the fix below. The rest are about something the relay does not use, or about input it already
+  refuses.
+- **A message can no longer blow up the log.** Someone with an API token that may post on a bus could fill the disk with the log, or
+  make requests run out of memory. The update of the packages does not close this one, a change in the relay's log settings does. The
+  log no longer fills in `{placeholders}` in a message; what belongs to them is still behind the message.
+
 ### Changed
 
 - **The Docker image has a new name:** `ghcr.io/thevoscache/ai-bus-relay-server`, since 0.7.1, because the
