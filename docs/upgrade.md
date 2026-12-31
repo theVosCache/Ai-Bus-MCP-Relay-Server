@@ -16,9 +16,14 @@ What to know before you start:
 
 - **The relay is off for a few minutes.** Nobody loses anything: every aibus keeps its messages and sends them when the
   relay is back.
-- **There is a migration.** From 0.4.0 up to 0.6.0 it is `2026_12_30_000001_add_public_buses`: every bus stays for its members
-  only. From 0.3.0 or older there is also `2026_12_22_000001_add_the_standard_version_to_buses`: it puts every bus on version 1 of
+- **There is a migration,** except from 0.7.0. From 0.4.0 up to 0.6.0 it is `2026_12_30_000001_add_public_buses`: every bus
+  stays for its members only. From 0.3.0 or older there is also `2026_12_22_000001_add_the_standard_version_to_buses`: it puts every bus on version 1 of
   the message standard, where it was already.
+- **The image has a new name since 0.7.1:** `ghcr.io/thevoscache/ai-bus-relay-server`. Up to 0.7.0 it was
+  `ghcr.io/thevoscache/ai-bus-mcp-relay-server`, and those versions stay there. The old name gets no new
+  versions, and its `latest` stays on 0.7.0 without a warning: change the name everywhere you use it, not only the tag.
+- **0.7.0 and older have a critical leak** that 0.7.1 closes: someone who can open a page such as that of a bus can run code on the
+  server, see the [changelog](https://github.com/theVosCache/Ai-Bus-Relay-Server/blob/master/CHANGELOG.md). So do not stay on the old image name.
 - **Keep the same `APP_KEY`.** Two-factor secrets are encrypted with it.
 - **You can go back** to the old version. To 0.3.0 or older only until the first bus is on version 2, and **a new bus starts on
   version 2**: coming from 0.3.0 or older, tick "Start on version 1" for every new bus until you are sure of the upgrade.
@@ -28,7 +33,7 @@ called `relay`: change those to yours. If your database runs in a Docker network
 `docker run`. For Kubernetes or Compose, see [Other ways to run it](#other-ways-to-run-it).
 
 ```bash
-NEW=ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.7.1
+NEW=ghcr.io/thevoscache/ai-bus-relay-server:0.7.1
 ```
 ```bash
 docker pull $NEW
@@ -152,8 +157,8 @@ If your settings have a `DB_URL`, it wins over `DB_DATABASE`: put `relay_try` in
 
 ### It is good when
 
-- `migrate` ran `2026_12_30_000001_add_public_buses`, and coming from 0.3.0 or older also
-  `2026_12_22_000001_add_the_standard_version_to_buses`, and nothing failed;
+- nothing failed, and `migrate` ran `2026_12_30_000001_add_public_buses`, and coming from 0.3.0 or older also
+  `2026_12_22_000001_add_the_standard_version_to_buses`. Coming from 0.7.0 it says "Nothing to migrate", and that is right;
 - coming from 0.3.0 or older, every bus says `version=1`;
 - the other numbers are those of step 2, or a little higher where people posted in between.
 
@@ -260,11 +265,15 @@ relay works on the migrated database as it is,
 so nothing has to be restored and no message is lost. On 0.6.0 or older a public bus is for its members only: people who were never
 added cannot use it until you upgrade again.
 
+**0.7.0 and older have the critical leak that 0.7.1 closes.** Go back only when you have to, for as short as you can, and keep
+the website closed to people you do not trust in the meantime.
+
 ```bash
 docker rm -f relay
 ```
 
-Then start the old version as in step 5, with its image instead of `$NEW` and without `migrate`. On SQLite it uses the same
+Then start the old version as in step 5, with its image instead of `$NEW` and without `migrate`. For 0.7.0 or older that is
+`ghcr.io/thevoscache/ai-bus-mcp-relay-server:<version>`, the old name. On SQLite it uses the same
 new volume and `DB_DATABASE`: the volume of `relay-old` misses every message since the upgrade.
 
 ## When the migration fails
@@ -289,7 +298,7 @@ aibus that had such messages already asks for what comes after them, so it misse
 
 This puts the backup in a new place and leaves the broken database as it is, so you can still look at it. Stop the relay first
 (`docker stop relay`), and if there is still a container called `relay`, give it another name: `docker rename relay relay-broken`. `$IMAGE` is the version you will start: for the backup of step 4 the old one, such as
-`ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.3.0`.
+`ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.3.0` (the old name, for 0.7.0 or older).
 
 SQLite, on a new volume:
 
@@ -371,8 +380,8 @@ The order stays: try it on a copy, stop, back up, migrate, start, check.
 
 1. Steps 1 to 4 as above, with the container's own name (`docker compose ps`) and `--network <project>_default` on every `docker run`.
    Stop it with `docker compose stop relay`.
-2. In the compose file, change the image's tag. For SQLite with the volume on `/var/www/html/database`: mount **the same volume** on
-   `/var/www/html/storage/app` and set `DB_DATABASE=/var/www/html/storage/app/database.sqlite`.
+2. In the compose file, change the image: its tag, and its name if that is still the old one. For SQLite with the
+   volume on `/var/www/html/database`: mount **the same volume** on `/var/www/html/storage/app` and set `DB_DATABASE=/var/www/html/storage/app/database.sqlite`.
 3. Migrate, start, and do step 6:
 
    ```bash
@@ -397,7 +406,7 @@ spec:
   restartPolicy: Never
   containers:
     - name: relay-once
-      image: ghcr.io/thevoscache/ai-bus-mcp-relay-server:0.7.1
+      image: ghcr.io/thevoscache/ai-bus-relay-server:0.7.1
       command: ["sleep", "infinity"]
       envFrom:                      # the same env or envFrom as the Deployment
         - secretRef: { name: relay }
@@ -464,14 +473,14 @@ With SQLite and a volume that one node at a time can use, this pod has to run on
    ```bash
    kubectl delete pod relay-once
    ```
-7. **Start the new version:** change the image's tag in the Deployment, also in its init containers (one that copies `public/` for nginx,
-   one that migrates), and set the replicas back. Then do step 6.
+7. **Start the new version:** change the image in the Deployment (its tag, and its name if that is still the
+   old one), also in its init containers (one that copies `public/` for nginx, one that migrates), and set the replicas back. Then do step 6.
 
 If the Deployment has the SQLite volume on `/var/www/html/database`: give it the same claim on `/var/www/html/storage/app` instead, with
-`DB_DATABASE=/var/www/html/storage/app/database.sqlite`, in the same change as the tag. The pod above has it there already, and
+`DB_DATABASE=/var/www/html/storage/app/database.sqlite`, in the same change as the image. The pod above has it there already, and
 needs that `DB_DATABASE` too.
 
-If an init container migrates and it fails, the new pod does not start. Set the replicas to 0 and the old tag back, and restore the
+If an init container migrates and it fails, the new pod does not start. Set the replicas to 0 and the old image back, and restore the
 backup. For MySQL, MariaDB and PostgreSQL that goes as in [Restoring a backup](#restoring-a-backup), with the new database name in the
 Deployment's settings. For SQLite, start the pod `relay-once` again and put the file back through it; the broken one is kept in
 `broken/`:

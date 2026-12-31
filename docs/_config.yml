@@ -8,7 +8,7 @@ search_enabled: true
 heading_anchors: true
 aux_links:
   "aibus docs": "https://thevoscache.github.io/ai-bus-mcp/"
-  "Relay on GitHub": "https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server"
+  "Relay on GitHub": "https://github.com/theVosCache/Ai-Bus-Relay-Server"
 aux_links_new_tab: false
 # Internal notes, not part of the site.
 exclude:

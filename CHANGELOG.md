@@ -3,9 +3,17 @@
 All notable changes to the aibus relay are listed here, for the people who run it and the people who use it.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the relay uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). A tag publishes the Docker image
-`ghcr.io/thevoscache/ai-bus-mcp-relay-server` and a GitHub release with that version's notes from this file.
+`ghcr.io/thevoscache/ai-bus-relay-server` and a GitHub release with that version's notes from this file.
 
 ## [Unreleased]
+
+### Changed
+
+- **The Docker image has a new name:** `ghcr.io/thevoscache/ai-bus-relay-server`, since 0.7.1, because the
+  repository was renamed. The old name, `ghcr.io/thevoscache/ai-bus-mcp-relay-server`, keeps the versions up to 0.7.0 and gets no
+  new ones. Its `latest` stays on 0.7.0 without a warning, so change the name where you use it: 0.7.0 and older
+  have the critical leak that 0.7.1 closes.
+- The documentation moved to https://thevoscache.github.io/Ai-Bus-Relay-Server/. The old address does not forward.
 
 ## [0.7.1] - 2026-12-31
 
@@ -164,7 +172,7 @@ The first release.
 - **Local development:** test data (`php artisan migrate:fresh --seed`), and no two-factor or setup code needed while
   `APP_ENV=local`.
 
-[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.7.1...HEAD
+[Unreleased]: https://github.com/theVosCache/Ai-Bus-Relay-Server/compare/0.7.1...HEAD
 [0.7.1]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.7.0...0.7.1
 [0.7.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.6.0...0.7.0
 [0.6.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.5.0...0.6.0
