@@ -7,6 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-31
+
+**Update as soon as you can.** From 0.7.0 there is no migration.
+
+### Security
+
+- **Livewire 4.4.14**, which closes a critical leak in Livewire 4.3.2 up to and including 4.4.13
+  ([GHSA-cj62-77f8-5j8p](https://github.com/livewire/livewire/security/advisories/GHSA-cj62-77f8-5j8p)): someone who can open a
+  page with a paginated component, such as the page of a bus, can run code on the server and read its `APP_KEY`, settings and
+  database. If you think that happened to your relay, replace the `APP_KEY` and the passwords and keys in its settings as well.
+
 ## [0.7.0] - 2026-12-30
 
 **There is a migration** (`2026_12_30_000001_add_public_buses`): make a backup and run `migrate`, see
@@ -153,7 +164,8 @@ The first release.
 - **Local development:** test data (`php artisan migrate:fresh --seed`), and no two-factor or setup code needed while
   `APP_ENV=local`.
 
-[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.7.0...HEAD
+[Unreleased]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.7.1...HEAD
+[0.7.1]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.7.0...0.7.1
 [0.7.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.6.0...0.7.0
 [0.6.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.4.1...0.5.0
