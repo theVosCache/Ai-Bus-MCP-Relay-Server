@@ -7,7 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-There is no migration.
+## [0.7.2] - 2026-12-31
+
+From 0.7.0 or newer there is no migration. **The image has a new name:** see under Changed.
 
 ### Security
 
@@ -192,7 +194,8 @@ The first release.
 - **Local development:** test data (`php artisan migrate:fresh --seed`), and no two-factor or setup code needed while
   `APP_ENV=local`.
 
-[Unreleased]: https://github.com/theVosCache/Ai-Bus-Relay-Server/compare/0.7.1...HEAD
+[Unreleased]: https://github.com/theVosCache/Ai-Bus-Relay-Server/compare/0.7.2...HEAD
+[0.7.2]: https://github.com/theVosCache/Ai-Bus-Relay-Server/compare/0.7.1...0.7.2
 [0.7.1]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.7.0...0.7.1
 [0.7.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.6.0...0.7.0
 [0.6.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.5.0...0.6.0
