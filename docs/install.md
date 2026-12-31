@@ -51,7 +51,7 @@ upgrading one, and `stop`, which removes it with its data.
 Every release publishes an image for amd64 and arm64 to the repository's container registry:
 
 ```bash
-docker pull ghcr.io/thevoscache/ai-bus-relay-server:0.7.1
+docker pull ghcr.io/thevoscache/ai-bus-relay-server:0.7.2
 ```
 
 Up to 0.7.0 the image was called `ghcr.io/thevoscache/ai-bus-mcp-relay-server`. Those versions are still there, but new

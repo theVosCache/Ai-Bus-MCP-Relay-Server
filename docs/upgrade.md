@@ -9,14 +9,14 @@ nav_order: 3
 1. TOC
 {:toc}
 
-For whoever runs the relay: from any earlier version to 0.7.1, and after that moving buses to version 2 of the message
+For whoever runs the relay: from any earlier version to 0.7.2, and after that moving buses to version 2 of the message
 standard. Upgrading changes nothing for the people on the relay; moving a bus does, and is a step of its own, later.
 
 What to know before you start:
 
 - **The relay is off for a few minutes.** Nobody loses anything: every aibus keeps its messages and sends them when the
   relay is back.
-- **There is a migration,** except from 0.7.0. From 0.4.0 up to 0.6.0 it is `2026_12_30_000001_add_public_buses`: every bus
+- **There is a migration,** except from 0.7.0 or newer. From 0.4.0 up to 0.6.0 it is `2026_12_30_000001_add_public_buses`: every bus
   stays for its members only. From 0.3.0 or older there is also `2026_12_22_000001_add_the_standard_version_to_buses`: it puts every bus on version 1 of
   the message standard, where it was already.
 - **The image has a new name since 0.7.1:** `ghcr.io/thevoscache/ai-bus-relay-server`. Up to 0.7.0 it was
@@ -33,7 +33,7 @@ called `relay`: change those to yours. If your database runs in a Docker network
 `docker run`. For Kubernetes or Compose, see [Other ways to run it](#other-ways-to-run-it).
 
 ```bash
-NEW=ghcr.io/thevoscache/ai-bus-relay-server:0.7.1
+NEW=ghcr.io/thevoscache/ai-bus-relay-server:0.7.2
 ```
 ```bash
 docker pull $NEW
@@ -158,7 +158,7 @@ If your settings have a `DB_URL`, it wins over `DB_DATABASE`: put `relay_try` in
 ### It is good when
 
 - nothing failed, and `migrate` ran `2026_12_30_000001_add_public_buses`, and coming from 0.3.0 or older also
-  `2026_12_22_000001_add_the_standard_version_to_buses`. Coming from 0.7.0 it says "Nothing to migrate", and that is right;
+  `2026_12_22_000001_add_the_standard_version_to_buses`. Coming from 0.7.0 or newer it says "Nothing to migrate", and that is right;
 - coming from 0.3.0 or older, every bus says `version=1`;
 - the other numbers are those of step 2, or a little higher where people posted in between.
 
@@ -406,7 +406,7 @@ spec:
   restartPolicy: Never
   containers:
     - name: relay-once
-      image: ghcr.io/thevoscache/ai-bus-relay-server:0.7.1
+      image: ghcr.io/thevoscache/ai-bus-relay-server:0.7.2
       command: ["sleep", "infinity"]
       envFrom:                      # the same env or envFrom as the Deployment
         - secretRef: { name: relay }
