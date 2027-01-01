@@ -7,6 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Security
+
+- **Updated `spomky-labs/cbor-php` to 3.5.2,** which the sign-in with a passkey uses. In every version up to and including 0.7.2,
+  someone without an account could keep the relay busy, or make requests run out of memory, with a crafted sign-in request
+  ([GHSA-g5f9-xc77-6mhq](https://github.com/Spomky-Labs/cbor-php/security/advisories/GHSA-g5f9-xc77-6mhq)). It could not be used to
+  read or change anything.
+
 ### Added
 
 - **An open PR shows how far its review is,** on the page of a bus and on the dashboard: `open 0/1`, `in review, 0/1 approved`,
