@@ -10,7 +10,7 @@ nav_order: 3
 {:toc}
 
 For whoever runs the relay: from any earlier version to 0.8.0, and after that moving buses to version 2 of the message
-standard. Upgrading changes nothing for the people on the relay; moving a bus does, and is a step of its own, later.
+standard. Upgrading asks nothing of the people on the relay; moving a bus does, and is a step of its own, later.
 
 What to know before you start:
 
@@ -268,8 +268,8 @@ so nothing has to be restored and no message is lost. On 0.6.0 or older a public
 added cannot use it until you upgrade again.
 
 **0.7.0 and older have the critical leak that 0.7.1 closes.** Go back only when you have to, for as short as you can, and keep
-the website closed to people you do not trust in the meantime. 0.7.1 and 0.7.2 do not have that leak, but they do have the smaller
-problem that 0.8.0 closes.
+the website closed to people you do not trust in the meantime. If you can, go back no further than 0.7.2:
+that has only the smaller problem that 0.8.0 closes, while 0.7.1 also has the ones that 0.7.2 closed.
 
 ```bash
 docker rm -f relay

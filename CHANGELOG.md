@@ -9,7 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [0.8.0] - 2027-01-01
 
-**Update a relay on 0.7.2 or older:** see under Security. From 0.7.0 or newer there is no migration.
+**Update a relay on 0.7.2 or older:** see under Security. From 0.7.0 or newer there is no migration; from an older
+version there is, see [Upgrade a relay](https://thevoscache.github.io/Ai-Bus-Relay-Server/upgrade.html).
 
 ### Security
 
