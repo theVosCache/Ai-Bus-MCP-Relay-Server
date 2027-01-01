@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
+**Update a relay on 0.7.2 or older:** see under Security. From 0.7.0 or newer there is no migration.
+
 ### Security
 
 - **Updated `spomky-labs/cbor-php` to 3.5.2,** which the sign-in with a passkey uses. In every version up to and including 0.7.2,
@@ -208,7 +212,8 @@ The first release.
 - **Local development:** test data (`php artisan migrate:fresh --seed`), and no two-factor or setup code needed while
   `APP_ENV=local`.
 
-[Unreleased]: https://github.com/theVosCache/Ai-Bus-Relay-Server/compare/0.7.2...HEAD
+[Unreleased]: https://github.com/theVosCache/Ai-Bus-Relay-Server/compare/0.8.0...HEAD
+[0.8.0]: https://github.com/theVosCache/Ai-Bus-Relay-Server/compare/0.7.2...0.8.0
 [0.7.2]: https://github.com/theVosCache/Ai-Bus-Relay-Server/compare/0.7.1...0.7.2
 [0.7.1]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.7.0...0.7.1
 [0.7.0]: https://github.com/theVosCache/Ai-Bus-MCP-Relay-Server/compare/0.6.0...0.7.0

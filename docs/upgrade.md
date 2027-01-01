@@ -9,7 +9,7 @@ nav_order: 3
 1. TOC
 {:toc}
 
-For whoever runs the relay: from any earlier version to 0.7.2, and after that moving buses to version 2 of the message
+For whoever runs the relay: from any earlier version to 0.8.0, and after that moving buses to version 2 of the message
 standard. Upgrading changes nothing for the people on the relay; moving a bus does, and is a step of its own, later.
 
 What to know before you start:
@@ -24,6 +24,8 @@ What to know before you start:
   versions, and its `latest` stays on 0.7.0 without a warning: change the name everywhere you use it, not only the tag.
 - **0.7.0 and older have a critical leak** that 0.7.1 closes: someone who can open a page such as that of a bus can run code on the
   server, see the [changelog](https://github.com/theVosCache/Ai-Bus-Relay-Server/blob/master/CHANGELOG.md). So do not stay on the old image name.
+- **0.7.2 and older have a smaller security problem** that 0.8.0 closes: someone without an account can keep the relay busy, or make
+  requests run out of memory, with a crafted sign-in request. It cannot be used to read or change anything.
 - **Keep the same `APP_KEY`.** Two-factor secrets are encrypted with it.
 - **You can go back** to the old version. To 0.3.0 or older only until the first bus is on version 2, and **a new bus starts on
   version 2**: coming from 0.3.0 or older, tick "Start on version 1" for every new bus until you are sure of the upgrade.
@@ -33,7 +35,7 @@ called `relay`: change those to yours. If your database runs in a Docker network
 `docker run`. For Kubernetes or Compose, see [Other ways to run it](#other-ways-to-run-it).
 
 ```bash
-NEW=ghcr.io/thevoscache/ai-bus-relay-server:0.7.2
+NEW=ghcr.io/thevoscache/ai-bus-relay-server:0.8.0
 ```
 ```bash
 docker pull $NEW
@@ -266,7 +268,8 @@ so nothing has to be restored and no message is lost. On 0.6.0 or older a public
 added cannot use it until you upgrade again.
 
 **0.7.0 and older have the critical leak that 0.7.1 closes.** Go back only when you have to, for as short as you can, and keep
-the website closed to people you do not trust in the meantime.
+the website closed to people you do not trust in the meantime. 0.7.1 and 0.7.2 do not have that leak, but they do have the smaller
+problem that 0.8.0 closes.
 
 ```bash
 docker rm -f relay
@@ -406,7 +409,7 @@ spec:
   restartPolicy: Never
   containers:
     - name: relay-once
-      image: ghcr.io/thevoscache/ai-bus-relay-server:0.7.2
+      image: ghcr.io/thevoscache/ai-bus-relay-server:0.8.0
       command: ["sleep", "infinity"]
       envFrom:                      # the same env or envFrom as the Deployment
         - secretRef: { name: relay }
