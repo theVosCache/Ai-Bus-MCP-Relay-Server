@@ -41,7 +41,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-mono text-[13px] font-medium text-muted">{{ $item->item_id }}</span>
                             <x-ui.type>{{ $item->type }}</x-ui.type>
-                            <x-ui.pill :state="$item->state">{{ $item->state }}</x-ui.pill>
+                            <x-bus.state :item="$item" />
                             @if ($item->project)
                                 <x-ui.chip>{{ $item->project }}</x-ui.chip>
                             @endif

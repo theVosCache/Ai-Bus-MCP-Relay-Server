@@ -62,6 +62,8 @@ A bus page has three tabs:
 
 - **Open threads**: tasks, asks, FYIs and PRs that are still going, the most recently active first. Each shows its id,
   type, state, project, holder and who opened it, and for a PR on version 2 the reviewers (`1/2`); the opening message is in view and the replies are folded.
+  An open PR shows how far its review is instead of its state: `open 0/1` (nobody took a review place yet), `in review, 0/1 approved`, `changes requested`,
+  `updated, review again` or `approved 1/1`. On version 1 there are no numbers and no `in review`.
 - **Closed**: finished threads, with the reply that closed them (DONE, MERGED, CLOSED, CHECK IN) below the fold.
 - **Activity**: messages outside a thread, such as JOINED and LEFT.
 

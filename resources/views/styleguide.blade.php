@@ -154,8 +154,16 @@
                     <div>
                         <x-styleguide.label>Thread state</x-styleguide.label>
                         <div class="flex flex-wrap items-center gap-2.5">
-                            @foreach (['open', 'claimed', 'done', 'answered', 'approved', 'merged', 'failed', 'cancelled'] as $state)
+                            @foreach (['open', 'claimed', 'done', 'answered', 'merged', 'failed', 'cancelled'] as $state)
                                 <x-ui.pill :state="$state">{{ $state }}</x-ui.pill>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div>
+                        <x-styleguide.label>Review of an open PR</x-styleguide.label>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            @foreach (\TheVosCache\McpSuite\Abms\ReviewStatus::cases() as $status)
+                                <x-ui.pill :state="$status->value">{{ (new \TheVosCache\McpSuite\Abms\Review($status, $status === \TheVosCache\McpSuite\Abms\ReviewStatus::Approved ? 1 : 0, 0, 1))->label() }}</x-ui.pill>
                             @endforeach
                         </div>
                     </div>

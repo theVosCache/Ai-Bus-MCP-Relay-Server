@@ -51,7 +51,7 @@ role, never admin (`RegisterUser` sets `is_admin` false whatever the request hol
   query, so a bus that moves in between gives nothing away.
 - `MoveBusToVersion2` moves a bus in one transaction with its row locked, and works out the open items again: a PR from
   version 1 asks for one reviewer, and whoever reviewed it already keeps a place. `bus_items.reviewers` and `places` are for
-  the lists; the messages decide.
+  the lists; the messages decide. How far the review of an open PR is, is not stored: the pages work it out from the messages.
 - A repeated push (`client_ref`) of a message that is stored in version 1 is recognised when aibus sends it again in version 2.
 - An opening message brings its own id (aibus makes ids locally so it can post offline). An id that is already on the
   bus is refused (`id_taken`); aibus makes a new one.
