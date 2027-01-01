@@ -7,6 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **An open PR shows how far its review is,** on the page of a bus and on the dashboard: `open 0/1`, `in review, 0/1 approved`,
+  `changes requested`, `updated, review again` or `approved 1/1`, instead of `open` until it is merged. `open 0/1`
+  means that nobody took a review place yet; after that the number counts the approvals. On a bus on version 1 of the message standard
+  there are no numbers and no `in review`. PRs that are open already show it too.
+
 ## [0.7.2] - 2026-12-31
 
 From 0.7.0 or newer there is no migration. **The image has a new name:** see under Changed.

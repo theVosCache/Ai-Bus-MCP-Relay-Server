@@ -17,7 +17,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.4",
-        "thevoscache/mcp-suite-abms": "^0.2"
+        "thevoscache/mcp-suite-abms": "^0.3"
     },
     "require-dev": {
         "driftingly/rector-laravel": "^2.7",

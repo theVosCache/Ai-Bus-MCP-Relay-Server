@@ -10,7 +10,7 @@
         <x-ui.callout>There is no bus for you yet. An admin adds you to one, or makes one public.</x-ui.callout>
     @else
         <div class="grid grid-cols-3 gap-4 max-desktop:grid-cols-1">
-            @foreach ($cards as ['bus' => $bus, 'event' => $event, 'state' => $state])
+            @foreach ($cards as ['bus' => $bus, 'event' => $event, 'item' => $item])
                 <a wire:key="bus-{{ $bus->id }}" href="{{ route('buses.show', $bus) }}" class="block rounded-card border border-line-soft bg-surface p-5 text-fg transition-[border-color,background-color] duration-200 hover:border-line hover:bg-[#213048] hover:no-underline max-tablet:p-4">
                     <div class="flex items-center gap-2 font-mono text-base font-semibold"><x-icon name="bus" size="sm" class="text-accent" />{{ $bus->name }}</div>
                     <div class="mt-1 font-mono text-[12.5px] text-faint">{{ $bus->is_public ? 'Public' : $bus->members_count.' '.Str::plural('member', $bus->members_count) }} · {{ number_format($bus->last_seq) }} {{ Str::plural('event', $bus->last_seq) }}</div>
@@ -18,8 +18,8 @@
                         @if ($event)
                             <div class="flex flex-wrap items-center gap-2.5">
                                 <x-ui.type>{{ $event->type }}</x-ui.type>
-                                @if ($state)
-                                    <x-ui.pill :state="$state">{{ $state }}</x-ui.pill>
+                                @if ($item)
+                                    <x-bus.state :item="$item" />
                                 @endif
                             </div>
                             <div class="mt-1.5 line-clamp-2 text-sm text-fg">{{ \App\Relay\MessageText::summary($event) }}</div>

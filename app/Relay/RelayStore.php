@@ -102,21 +102,32 @@ final readonly class RelayStore
     public function thread(Bus $bus, MessageId $id): ?Thread
     {
         $texts = $bus->events()->where('item_id', $id->value)->orderBy('seq')->pluck('text');
-        if ($texts->isEmpty()) {
+
+        return $this->threadOf($bus, array_values($texts->map(strval(...))->all()));
+    }
+
+    /**
+     * The thread of the messages of one item, or null when there are none.
+     *
+     * @param  list<string>  $texts  all its messages, in their order
+     */
+    public function threadOf(Bus $bus, array $texts): ?Thread
+    {
+        if ($texts === []) {
             return null;
         }
         if ($bus->standard !== Version::V1) {
-            return Thread::fromTexts(array_values($texts->map(strval(...))->all()), $bus->standard)->thread;
+            return Thread::fromTexts($texts, $bus->standard)->thread;
         }
 
-        $opening = $this->format->parse((string) $texts->shift())->message;
+        $opening = $this->format->parse(array_shift($texts))->message;
         if ($opening === null) {
             return null;
         }
 
         $thread = Thread::open($opening);
         foreach ($texts as $text) {
-            $reply = $this->format->parse((string) $text)->message;
+            $reply = $this->format->parse($text)->message;
             // Relays up to 0.3.0 stored a second CHECK IN on an answered request; it changes nothing.
             if ($reply !== null && $thread->problemsFor($reply) === []) {
                 $thread = $thread->with($reply);

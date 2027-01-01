@@ -8,6 +8,7 @@ use App\Models\Bus;
 use App\Models\BusEvent;
 use App\Models\BusItem;
 use App\Models\User;
+use App\Relay\BusThreads;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Component;
@@ -18,7 +19,7 @@ use Livewire\Component;
  */
 final class DashboardOverview extends Component
 {
-    public function render(): View
+    public function render(BusThreads $threads): View
     {
         $user = Auth::user();
         abort_unless($user instanceof User, 403);
@@ -31,20 +32,21 @@ final class DashboardOverview extends Component
             ->get()
             ->keyBy('bus_id');
 
-        $states = BusItem::query()
+        $items = BusItem::query()
             ->whereIn('bus_id', $busIds)
             ->whereIn('item_id', $latest->pluck('item_id')->filter())
-            ->get()
-            ->mapWithKeys(fn (BusItem $item): array => [$item->bus_id.'/'.$item->item_id => $item->state]);
+            ->get();
+        $threads->loadReviews($items, $buses);
+        $items = $items->keyBy(fn (BusItem $item): string => $item->bus_id.'/'.$item->item_id);
 
-        $cards = $buses->map(function (Bus $bus) use ($latest, $states): array {
+        $cards = $buses->map(function (Bus $bus) use ($latest, $items): array {
             /** @var BusEvent|null $event */
             $event = $latest->get($bus->id);
 
             return [
                 'bus' => $bus,
                 'event' => $event,
-                'state' => $event?->item_id !== null ? $states->get($bus->id.'/'.$event->item_id) : null,
+                'item' => $event?->item_id !== null ? $items->get($bus->id.'/'.$event->item_id) : null,
             ];
         });
 
